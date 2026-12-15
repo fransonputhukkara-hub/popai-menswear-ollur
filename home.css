@@ -2,7 +2,7 @@
 .hero{--travel:0;--pan:3.2vw;--scale:1.054}
 .hero.cinematic{background:linear-gradient(110deg,#e1e0dc 5%,#eeede9 39%,#e8e7e3 68%,#deddd9 98%);background-size:145% 100%;animation:light 10s ease-in-out infinite alternate}
 .hero.cinematic .model{transform-origin:50% 0;animation:camera 7.5s cubic-bezier(.42,0,.58,1) infinite alternate;translate:calc(var(--travel)*3vw) calc(var(--travel)*4%)}
-.hero.cinematic h1 svg{animation:lettering 7.5s cubic-bezier(.42,0,.58,1) infinite alternate;translate:0 calc(var(--travel)*38%)}
+.hero.cinematic h1 svg{animation:lettering 7.5s cubic-bezier(.42,0,.58,1) infinite alternate;translate:0 calc(var(--travel)*var(--letter-travel,3%))}
 .hero.frozen,.hero.frozen .model,.hero.frozen h1 svg{animation-play-state:paused}
 @keyframes camera{
   from{transform:translateX(calc(-50% - var(--pan))) scale(.958)}
@@ -10,7 +10,7 @@
 }
 @keyframes lettering{from{transform:translateX(1.1%) scale(1.025)}to{transform:translateX(-1.1%) scale(.968)}}
 @keyframes light{from{background-position:0% 50%}to{background-position:100% 50%}}
-.hero .motionToggle{position:absolute;right:var(--gutter);top:9%;border:1px solid #16161477;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;z-index:2}
+.hero .motionToggle{position:absolute;right:var(--gutter);top:4%;border:1px solid #16161477;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;z-index:2}
 .notes,.fitGuide,.ollur{padding:clamp(68px,7.4vw,150px) var(--gutter);overflow-wrap:anywhere}
 .notes h2,.fitGuide h2,.ollur h2{font-size:clamp(2.8rem,5.5vw,7rem);line-height:.95;letter-spacing:-.055em;font-weight:550}
 .notesHeader,.slideTools,.visitDetails>div{display:flex;align-items:center;gap:24px}
@@ -89,6 +89,7 @@ body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
   .visitDetails>div{margin-top:24px;gap:7vw}
   .visitDetails .solid{padding-inline:24px}
 }
+@media(max-width:560px){.hero{--letter-travel:38%}}
 @media(max-width:500px){
   .heroActions{justify-content:flex-start;padding-left:5%;gap:6vw}
   .hero .motionToggle{bottom:7%;right:5%}

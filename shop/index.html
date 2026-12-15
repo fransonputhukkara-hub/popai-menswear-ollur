@@ -6,11 +6,11 @@
 <title>Shop — POPAI Menswear, Ollur</title>
 <meta name="description" content="Explore the Popai collection of checks, denim and prints. Ask the Ollur store about prices and available sizes.">
 <meta name="theme-color" content="#e8e7e3">
-<link rel="icon" href="/assets/p.svg">
+<link rel="icon" href="/assets/p.svg?v=2">
 
 <link rel="stylesheet" href="/style.css">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/icon-192.png?v=2">
 <script src="/collection.js" defer></script>
 <script src="/buy.js" defer></script>
 <script src="/motion.js" defer></script>
@@ -19,15 +19,6 @@
 <body data-page="shop">
 <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
-<symbol id="mark" viewBox="0 0 907 214" preserveAspectRatio="none">
-<g fill="currentColor" fill-rule="evenodd">
-<path id="p" d="M0 210V4H92C143 4 170 30 170 73S140 143 92 143H36V210ZM36 36V111H90C119 111 133 97 133 73C133 49 118 36 91 36Z"/>
-<path d="M297 0C358 0 404 45 404 107S358 214 297 214 190 169 190 107 236 0 297 0ZM297 33C256 33 227 64 227 107S256 181 297 181 367 150 367 107 338 33 297 33Z"/>
-<use href="#p" x="444"/>
-<path d="M619 210L702 4H745L829 210H789L771 163H675L657 210ZM687 132H759L723 40Z"/>
-<path d="M870 4H907V210H870Z"/>
-</g>
-</symbol>
 <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.8 12.8C-2 7 5.8-.8 11 4.8L12 6l1-1.2C18.2-.8 26 7 20.2 12.8Z"/></symbol>
 <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10C20 15 12 22 12 22S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
 <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.7"/><path d="m16 16 6 6"/></symbol>
@@ -44,7 +35,7 @@
 <header>
 <nav aria-label="Main"><a href="/">Home</a><a aria-current="page" href="/shop/">Shop</a><a href="/visit/">Visit store</a></nav>
 <div class="compact"><button data-panel="Menu" aria-label="Menu"><svg class="icon"><use href="#menu"/></svg></button><a href="/shop/?search=1" data-link="Search" aria-label="Search collection"><svg class="icon"><use href="#lens"/></svg></a></div>
-<a class="brand" href="/" aria-label="Popai home"><svg viewBox="0 0 907 214" preserveAspectRatio="none"><use href="#mark"/></svg></a>
+<a class="brand" href="/" aria-label="Popai home"><img src="/assets/popai.svg" width="413" height="159" alt="Popai Mens Casuals"></a>
 <div class="actions">
 <a href="/shop/?search=1" data-link="Search"><svg class="icon"><use href="#lens"/></svg><span>Search</span></a>
 <a href="/wishlist/" data-link="Wishlist" aria-label="Wishlist"><svg class="icon"><use href="#heart"/></svg><span>Wishlist</span></a>
@@ -67,7 +58,7 @@
   <div id="noMatches" hidden><p>No styles match this search.</p><a class="line" href="/shop/">Show all styles</a></div>
 </section>
 </main>
-<footer><a class="brand" href="/" aria-label="Popai home"><svg viewBox="0 0 907 214" preserveAspectRatio="none"><use href="#mark"/></svg></a><span>© 2026 Popai Menswear</span>
+<footer><a class="brand" href="/" aria-label="Popai home"><svg viewBox="77 62 413 159" fill="#fff" aria-hidden="true"><use href="/assets/popai.svg#logo"/></svg></a><span>© 2026 Popai Menswear</span>
 <div class="footNav"><a href="/">Home</a><a href="/shop/">Shop</a><a href="/wishlist/">Wishlist</a><a href="/bag/">Bag</a><a href="/visit/">Visit store</a></div></footer>
 <dialog aria-labelledby="panelName"><div class="panelHead"><h2 id="panelName"></h2><button aria-label="Close" data-close><svg class="icon"><use href="#close"/></svg></button></div><div id="inside"></div></dialog>
 <div class="sr" role="status" id="status"></div>

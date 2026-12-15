@@ -18,7 +18,7 @@ header{padding:0 5%;gap:24px;height:82px;background:#0c0c0c;color:white}
 header .plain:hover{background:none;color:#d9d6d0}
 header span,.eyebrow{font-size:.8rem;letter-spacing:.17em;text-transform:uppercase}
 header span{padding-left:24px;border-left:1px solid #777;color:#e0ded7}
-.wordmark{font-size:2rem;font-weight:600;letter-spacing:.04em;text-decoration:none;line-height:1}
+.wordmark{width:134px;flex-shrink:0}.wordmark svg{width:100%;display:block}
 header a.plain{margin-left:auto}
 #auth{display:grid;grid-template-columns:49% 51%;min-height:calc(100svh - 82px)}
 #auth section{display:grid;place-items:center;padding:7vw}
@@ -89,7 +89,7 @@ h2{font-weight:500;letter-spacing:-.035em;font-size:1.7rem}
 @media(max-width:760px){
  header{gap:18px;height:66px}
  header span{display:none}
- .wordmark{font-size:1.55rem}
+ .wordmark{width:clamp(84px,25vw,115px)}
  #auth{display:flex;flex-direction:column-reverse;justify-content:flex-end;min-height:auto}
  .portrait{height:26svh;min-height:140px;background-position:74% 12%}
  #auth section{padding:35px 6%}
