@@ -11,12 +11,34 @@ function displayPrice(p){
 const distinct=arr=>[...new Set(arr.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
 const sizesOf=p=>orderTools.choices(p).map(v=>v.size)
 const coloursOf=p=>orderTools.choices(p).map(v=>v.color)
-function initCollection(data){
-  if(data.home.announcement){
-    const banner=document.createElement('div')
-    banner.className='promo';banner.textContent=data.home.announcement
-    $('.utility').after(banner)
+function announcementBanner(message,products){
+  const winter=/\b(?:christmas|x[ -]?mas)\b|🎄|ക്രിസ്മസ്|ക്രിസ്തുമസ്/iu.test(message)
+  const sale=/\b(?:sales?|offers?|discounts?|deals?|clearance)\b|%\s*off|സെയിൽ|ഓഫർ/iu.test(message)
+  const banner=document.createElement(sale?'a':'div')
+  banner.className='promo announcement'+(winter?' festive':'')
+  if(sale){
+    const offers=products.some(p=>p.status==='active'&&Number(p.offer)>0&&Number(p.offer)<Number(p.price))
+    banner.href=offers?'/shop/?offer=1':'/shop/'
   }
+  const ornaments=winter?`<svg class="trimmings" viewBox="0 0 112 50" fill="none" stroke="currentColor" stroke-width="1.35">
+    <g class="bauble"><path d="M17 0v12m-3 5v-4h6v4"/><circle cx="17" cy="28" r="11.5"/>
+      <path d="M6 25q11 4 22 0M6 30q11 4 22 0M15 18q-11 10 0 21M19 18q11 10 0 21"/></g>
+    <g class="bauble"><path d="M56 0v7m0-1 2.8 6 6.7.8-4.9 4.5 1.3 6.7-5.9-3.4-5.9 3.4 1.3-6.7-4.9-4.5 6.7-.8Z" fill="currentColor" stroke-linejoin="round"/></g>
+    <g class="bauble"><path d="M93 0v19m-2.5 4v-4h5v4"/><circle cx="93" cy="31.5" r="8.5"/>
+      <path d="m85 30 4 3 4-3 4 3 4-3m-15 5q7 2 14 0"/></g>
+  </svg>`:''
+  const wing=`<span class="ribbonWing" aria-hidden="true">${ornaments}<i></i><i></i><i></i><i></i></span>`
+  const gift=`<svg class="ribbonGift" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+    <path d="M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8C10 0 3 1 5 6q1 2 7 2Zm0 0c2-8 9-7 7-2q-1 2-7 2Z"/>
+  </svg>`
+  const action=`<span class="ribbonLink">Shop now<svg aria-hidden="true" class="icon" viewBox="0 0 20 20"><path d="M2 10h16m-6-6 6 6-6 6"/></svg></span>`
+  banner.innerHTML=wing+(winter||sale?gift:'')+'<span class="ribbonText"></span>'+(sale?action:'')+wing
+  banner.querySelector('.ribbonText').textContent=message
+  return banner
+}
+function initCollection(data){
+  const message=data.home.announcement?.trim()
+  if(message)$('.utility').after(announcementBanner(message,data.products))
   if(!field)return
   setupFilters()
   $('#noMatches').insertAdjacentHTML('afterend','<section id="recent" class="extra"></section><section id="lookbook" class="extra"></section>')
