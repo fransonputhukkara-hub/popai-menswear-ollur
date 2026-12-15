@@ -33,7 +33,7 @@ header .icon{width:1.7em;height:1.7em}
 .categoryText .line{font-size:clamp(.76rem,.92vw,1.08rem)}
 .story{background:#c3c2c1 url(assets/portrait.webp) center top/cover no-repeat;padding:4.15vw 8.3%;display:flex;align-items:center;min-height:36.4vw}
 .story p:not(.kicker){margin:1.5vw 0 2vw;font-size:clamp(1rem,1.4vw,1.65rem);line-height:1.55}
-.story h2,
+.story h2{font-size:6vw;line-height:.94;letter-spacing:-.035em;margin-top:1.6vw}
 .collection{padding:clamp(50px,6vw,125px) 7.2%;min-height:64vh}
 .sectionHead{margin-bottom:2.6vw;gap:20px;flex-wrap:wrap}.sectionHead h2{font-size:clamp(1.6rem,2.35vw,2.6rem);letter-spacing:-.025em;font-weight:600}
 #filters{gap:2vw}#filters button{padding:8px 0;font-size:.875rem;letter-spacing:.04em;border-bottom:1px solid transparent}#filters [aria-pressed=true]{border-color:currentColor}
@@ -194,3 +194,13 @@ footer div{flex-wrap:wrap}
 @media(max-width:370px){
   #filters{gap:12px}#filters button,#total,.networks .line{font-size:.75rem}
 }
+.categories{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));row-gap:36px}
+.categoryText{max-width:14ch;overflow-wrap:anywhere}
+#filters{flex-wrap:wrap;row-gap:6px}.filterBar{gap:15px}#total{white-space:nowrap}
+.story h2,.story p,.caption,address{white-space:pre-line}
+.story>div{max-width:42%;overflow-wrap:anywhere}
+.caption{max-width:23vw;overflow-wrap:anywhere}
+.previewBar{text-align:center;padding:13px;background:#2d3934;color:white}
+.previewBar a,.previewBar button{text-decoration:underline;text-underline-offset:4px}
+.itemName,.meta,.entry .name,.storeInfo,.panelHead,#inside{overflow-wrap:anywhere}
+@media(max-width:760px){.caption{max-width:28vw}.heroActions{gap:5vw}.story>div{max-width:50%}.categoryText{max-width:100%}.categoryText strong{overflow-wrap:anywhere}.categories a{min-width:0}.heroActions .solid{padding:0 1.2em}.story .solid{max-width:100%;text-align:center}.categories{row-gap:22px}}

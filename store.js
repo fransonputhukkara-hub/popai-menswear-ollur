@@ -1,23 +1,17 @@
-const items = [
-  ['midnight','Midnight Check Shirt','Checks','Black and white','DgiN9KxTh2X','A fine check with small star details and a button-down collar.'],
-  ['wash','Washed Denim Shirt','Denim','Vintage blue','DgXrNiOSgy2','Faded blue denim with contrast stitching and whiskering at the sleeves.'],
-  ['ivory','Micro Floral Shirt','Prints','Ivory','DgR0ve0xnXf','Tiny coloured flowers on a textured white shirt with a pointed collar.'],
-  ['wine','Burgundy Plaid Shirt','Checks','Burgundy','DgPLORlka_G','A deep red plaid with a button-down collar and a small embroidered chest detail.'],
-  ['sand','Sunlit Check Shirt','Checks','Yellow and grey','DgiOMPgTHrp','A pale grey check with warm yellow lines and small star details.'],
-  ['indigo','Floral Denim Shirt','Denim','Indigo','DgRiOEVEZbx','Light floral motifs sit on both sides of a dark blue button-down.'],
-  ['sage','Sage Check Shirt','Checks','Sage and white','DgPKwDNkRW2','Large green and white checks with a single chest pocket.'],
-  ['daisies','Daisy Band Collar Shirt','Prints','Burnt orange','DgZluSnRXp0','A short button placket and white daisy motifs on a bright orange base.'],
-  ['rose','Rose Plaid Shirt','Checks','Dusty rose','DgPdW0ZxZXl','Blended rose and grey checks on a light button-front shirt.']
-].map(([id,name,group,color,post,desc])=>({id,name,group,color,desc,src:'/assets/'+id+'.jpg',url:'https://www.instagram.com/popaifashion/p/'+post+'/'}))
+let items=[],shop,groups=[]
+const preview=new URLSearchParams(location.search).get("preview")==="1"
+const esc=value=>String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;")
+const price=p=>p.price?'₹'+Number(p.price).toLocaleString('en-IN'):''
+const details=p=>[p.color,price(p),p.status==='sold'?'Sold out':''].filter(Boolean).map(esc).join(' · ')
 const $=s=>document.querySelector(s)
 const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>'
 const get=id=>items.find(p=>p.id===id)
 const panel=$('dialog'), inside=$('#inside')
 const read=key=>{try{return new Set(JSON.parse(localStorage.getItem('popai-'+key)||'[]').filter(get))}catch{return new Set()}}
 const page=document.body.dataset.page
-let wishlist=read('wishlist'), bag=read('bag')
+let wishlist=new Set(),bag=new Set()
 const params=new URLSearchParams(location.search)
-let filter=['checks','denim','prints'].includes(params.get('style'))?params.get('style'):'all'
+let filter=params.get('style')||'all'
 const field=$('#query')
 
 function refresh(){
@@ -47,12 +41,13 @@ function persist(){
 }
 
 function addButton(p,css='solid'){
+  if(p.status==='sold')return '<span class="meta">Sold out</span>'
   return `<button class="${css}" data-add="${p.id}">${icon('bag')}<span>Add to bag</span></button>`
 }
 
 function card(p){
   return `<article>
-    <button class="item" data-open="${p.id}"><span><img loading="lazy" src="${p.src}" alt=""></span><span class="itemName">${p.name}</span><span class="meta">${p.color}</span></button>
+    <button class="item" data-open="${p.id}"><span><img loading="lazy" src="${p.src}" alt=""></span><span class="itemName">${esc(p.name)}</span><span class="meta">${details(p)}</span></button>
     <button class="save" data-save="${p.id}">${icon('heart')}</button>
     ${page==='wishlist'?addButton(p,'outline'):''}
   </article>`
@@ -62,7 +57,7 @@ function catalogue(){
   const words=field.value.toLowerCase().match(/[a-z0-9]+/g)||[]
   const list=items.filter(p=>{
     const text=[p.name,p.group,p.color,p.desc].join(' ').toLowerCase()
-    return (filter==='all'||p.group.toLowerCase()===filter)&&words.every(w=>text.includes(w.length>3?w.replace(/s$/,''):w))
+    return (filter==='all'||p.groupId===filter)&&words.every(w=>text.includes(w.length>3?w.replace(/s$/,''):w))
   })
   $('#products').innerHTML=list.map(card).join('')
   $('#total').textContent=list.length+(list.length===1?' style':' styles')
@@ -73,19 +68,20 @@ function catalogue(){
 function updateShop(){
   const url=new URL(location.href)
   url.search=''
+  if(preview)url.searchParams.set('preview','1')
   if(filter!=='all')url.searchParams.set('style',filter)
   if(field.value.trim())url.searchParams.set('q',field.value.trim())
   history.replaceState(null,'',url)
   catalogue()
 }
 function whatsapp(products){
-  const text="Hi Popai Ollur, could you confirm the price and available sizes for "+(products.length===1?'this style?':'these styles?')+'\n\n'+products.map(p=>p.name+' ('+p.color+')\n'+p.url).join('\n\n')
-  return 'https://wa.me/919656964088?text='+encodeURIComponent(text)
+  const text="Hi Popai Ollur, could you confirm the price and available sizes for "+(products.length===1?'this style?':'these styles?')+'\n\n'+products.map(p=>p.name+(p.color?' ('+p.color+')':'')+'\n'+(p.url||location.origin+'/shop/?item='+p.id)).join('\n\n')
+  return 'https://wa.me/'+shop.whatsapp+'?text='+encodeURIComponent(text)
 }
 function bagRow(p){
-  return `<div class="entry"><button data-open="${p.id}" aria-label="View ${p.name}"><img src="${p.src}" alt=""></button>
-    <div><button class="name" data-open="${p.id}">${p.name}</button><span class="meta">${p.group} · ${p.color}</span>
-    <button class="line" aria-label="Remove ${p.name} from bag" data-remove="${p.id}">Remove</button></div></div>`
+  return `<div class="entry"><button data-open="${p.id}" aria-label="View ${esc(p.name)}"><img src="${p.src}" alt=""></button>
+    <div><button class="name" data-open="${p.id}">${esc(p.name)}</button><span class="meta">${esc(p.group)} · ${details(p)}</span>
+    <button class="line" aria-label="Remove ${esc(p.name)} from bag" data-remove="${p.id}">Remove</button></div></div>`
 }
 function selections(){
   const isBag=page==='bag',list=[...(isBag?bag:wishlist)].map(get)
@@ -106,17 +102,18 @@ function selections(){
 function show(p){
   $('#panelName').textContent=p?'Style details':'Menu'
   if(!p){
-    inside.innerHTML=$('.footNav').innerHTML+'<a href="https://wa.me/919656964088" target="_blank" rel="noopener">WhatsApp</a>'
+    inside.innerHTML=$('.footNav').innerHTML+'<a href="https://wa.me/'+shop.whatsapp+'" target="_blank" rel="noopener">WhatsApp</a>'
     inside.querySelectorAll('a').forEach(a=>a.className='menuRow')
   }else{
-    inside.innerHTML=`<img src="${p.src}" class="detail" alt="${p.name} in ${p.color}">
-      <h3>${p.name}</h3><span class="meta">${p.group} · ${p.color}</span><p>${p.desc}</p>
+    inside.innerHTML=`<img src="${p.src}" class="detail" alt="${esc(p.name)} ${esc(p.color)}">
+      <h3>${esc(p.name)}</h3><span class="meta">${esc(p.group)} · ${details(p)}</span><p>${esc(p.desc)}</p>${p.sizes?'<p>Sizes · '+esc(p.sizes)+'</p>':''}
       ${addButton(p)}
       <a class="outline" target="_blank" rel="noopener" href="${whatsapp([p])}">Check price &amp; sizes on WhatsApp</a>
       <button class="outline" data-save="${p.id}">${icon('heart')}<span></span></button>
-      <a class="line" href="${p.url}" target="_blank" rel="noopener">View Instagram post</a>`
+      ${p.url?'<a class="line" href="'+esc(p.url)+'" target="_blank" rel="noopener">View Instagram post</a>':''}`
   }
   refresh()
+  previewLinks()
   panel.showModal()
   panel.scrollTop=0
 }
@@ -140,7 +137,7 @@ document.addEventListener('click',e=>{
     bag.add(d.add)
     if(persist()){
       if(panel.open)panel.close()
-      location.assign('/bag/')
+      location.assign('/bag/'+(preview?'?preview=1':''))
     }
   }else if(d.remove){
     bag.delete(d.remove);persist();selections()
@@ -160,8 +157,90 @@ if(field){
 function sync(){
   wishlist=read('wishlist')
   bag=read('bag')
+  bag=new Set([...bag].filter(id=>get(id).status!=='sold'))
   render()
+  previewLinks()
 }
-window.addEventListener('pageshow',e=>{if(e.persisted)sync()})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('storage',sync)
-render()
+function previewLinks(){
+  if(!preview)return
+  for(const a of document.querySelectorAll('a[href^="/"]')){
+    const url=new URL(a.href)
+    if(url.pathname.startsWith('/admin'))continue
+    url.searchParams.set('preview','1')
+    a.href=url.href
+  }
+}
+function textAt(selector,text){
+  const el=$(selector)
+  if(el)el.textContent=text
+}
+function populate(data){
+  shop=data.contact
+  groups=data.groups
+  items=data.products.map(p=>({...p,groupId:groups.find(g=>g.name===p.group)?.id}))
+  if(!groups.some(g=>g.id===filter))filter='all'
+  $('.utility>a').lastChild.textContent=shop.location
+  for(const [domain,link] of [['instagram.com',shop.instagram],['facebook.com',shop.facebook],['wa.me','https://wa.me/'+shop.whatsapp]]){
+    for(const a of document.querySelectorAll('a[href*="'+domain+'"]'))a.href=link
+  }
+  if(page==='home'){
+    const h=data.home
+    textAt('.caption.left',h.tagline)
+    if(h.season!=='New\ncollection')textAt('.caption.right',h.season+'\n'+h.year)
+    else $('.caption.right').lastChild.textContent=h.year
+    $('.model img').src=h.hero
+    $('.model img').alt='Popai menswear campaign'
+    textAt('.heroActions .solid',h.action)
+    textAt('.story .kicker',h.label)
+    textAt('.story h2',h.title)
+    textAt('.story p:not(.kicker)',h.copy)
+    textAt('.story .solid',h.cta)
+    $('.story').style.backgroundImage='url("'+h.banner+'")'
+    const region=$('.categories')
+    region.innerHTML=groups.map((g,i)=>{
+      const img=g.src?'background-image:url('+g.src+');background-position:center;background-size:cover':'background-position:'+(i%3*50)+'% 0'
+      return '<a href="/shop/?style='+g.id+'"><span class="photo" style="'+img+'"></span><span class="categoryText"><strong>'+esc(g.name)+'</strong><span>'+esc(g.summary)+'</span><span class="line">Shop '+esc(g.name)+'</span></span></a>'
+    }).join('')
+    region.style.setProperty('--n',Math.min(groups.length,3))
+  }
+  if(page==='visit'){
+    textAt('.storeInfo .kicker',shop.location)
+    textAt('.storeInfo h1',shop.title)
+    textAt('address',shop.address+(shop.hours?'\n\n'+shop.hours:''))
+    $('.direct .solid').href=shop.directions
+    $('.direct .line').href=shop.listing
+    const tel=$('a[href^="tel:"]'),mail=$('a[href^="mailto:"]')
+    tel.href='tel:'+shop.phone.replace(/[^+\d]/g,'')
+    tel.textContent=shop.phone
+    mail.href='mailto:'+shop.email
+    mail.textContent=shop.email
+    $('.editorial').style.backgroundImage='url("'+shop.photo+'")'
+  }
+  if(field){
+    $('#filters').innerHTML='<button data-filter="all">All</button>'+groups.map(g=>'<button data-filter="'+g.id+'">'+esc(g.name)+'</button>').join('')
+  }
+  if(preview){
+    const bar=document.createElement('div')
+    bar.className='previewBar'
+    bar.innerHTML='Draft preview · <a href="/admin/">Return to editor</a>'
+    document.body.prepend(bar)
+  }
+  sync()
+  if(page==='shop'&&get(params.get('item')))show(get(params.get('item')))
+}
+async function loadStore(){
+  try{
+    const response=await fetch('/api/cms?op='+(preview?'preview':'live'),{cache:'no-store'})
+    if(!response.ok)throw Error()
+    populate(await response.json())
+  }catch{
+    const error=document.createElement('p')
+    error.className='previewBar'
+    error.innerHTML=preview?'Preview unavailable. <a href="/admin/">Sign in to the editor</a>':'Unable to load the latest collection. <button type="button">Try again</button>'
+    error.querySelector('button')?.addEventListener('click',()=>location.reload())
+    $('#main').prepend(error)
+  }
+}
+loadStore()

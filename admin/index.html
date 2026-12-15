@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>POPAI — Store editor</title><link rel="icon" href="/assets/p.svg">
+<link rel="stylesheet" href="/admin/editor.css"><script defer src="/admin/editor.js"></script>
+</head>
+<body>
+<header><a class="wordmark" href="/" aria-label="Popai home">POPAI</a><span>Store editor</span><a class="plain" href="/" target="_blank" rel="noopener">View website</a><button hidden class="plain" id="out">Sign out</button></header>
+<p id="notice" role="status" hidden></p>
+<main id="auth"><section><div id="login">Loading editor…</div></section><div class="portrait"></div></main>
+<main id="workspace" hidden>
+ <div class="toolbar">
+ <nav aria-label="Edit sections"><button data-tab="products">Products</button><button data-tab="groups">Categories</button><button data-tab="home">Homepage</button><button data-tab="contact">Store details</button><button data-tab="settings">Settings</button></nav>
+ <div class="publication"><span id="state"></span><a href="/?preview=1" target="_blank" rel="noopener" class="plain" id="preview">Preview</a><button id="publish" class="black">Publish</button></div>
+ </div>
+ <section id="screen"></section>
+</main>
+<dialog id="modal"><div class="top"><h2></h2><button type="button" id="close" aria-label="Close">×</button></div><div id="editArea"></div></dialog>
+<dialog id="confirm"><form method="dialog"><h2 id="question"></h2><p id="reason"></p><div class="buttons"><button value="no">Cancel</button><button class="black" id="yes" value="yes"></button></div></form></dialog>
+</body></html>
