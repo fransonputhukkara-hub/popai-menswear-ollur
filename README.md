@@ -13,3 +13,15 @@ The five storefront pages and /admin/ use a Node function at /api/cms and a priv
 Use npm test with Node 22 or newer. Tests use in-memory fixtures. For development with Vercel CLI, use a separate private store and setup code. Never reuse production credentials for local testing.
 
 The initial catalogue is in lib/seed.js. After the first save, private storage holds the storefront content and replaces those defaults. Published data, one previous version and the pending draft share a single versioned document. Keep the same production store connected during redeployments. Uploaded images have immutable names and remain in storage after removal from the catalogue. Back up storage and review usage periodically.
+
+## Phase 1 operations
+
+The owner can publish. Staff can save product and category drafts, upload images and preview. Staff access is off until the owner creates a separate staff password in Settings. After an upgrade, sign in again with the existing password. Use Settings to create and securely store a recovery key before enabling the optional time-based authenticator. Resetting access consumes the key and clears staff and authenticator settings. Generate a fresh recovery key after changing the owner password.
+
+Products accept up to eight images, an optional unique SKU, regular and offer prices, and up to 60 colour/size combinations. A tracked product with no available units is sold out. Stock is maintained by the shop. Enquiry clicks never reduce inventory. Dashboard stock alerts cover one through three units. The shop lookbook uses styles marked In lookbook and falls back to products with Instagram posts. Use Homepage to set the announcement. Keep the field empty to hide the bar.
+
+For bulk edits, use the CSV template in Products. Use UTF-8 and preserve IDs to update existing styles. New items require a unique SKU, an existing category and an image path from Media. Review the resulting draft before publishing. The catalogue is limited to 500 styles or 1 MB of JSON, whichever comes first.
+
+Production uses a sensitive CRON_SECRET for /api/backup. The daily schedule starts in the 21:00 UTC hour. Snapshots retain published content and the draft across 30 rotating day slots, plus one replaceable manual snapshot. Backups are in the same private store as production. They contain photo references, not image copies or login credentials. Keep separate originals and download the catalogue JSON periodically. Restore into a draft and check every referenced photo before publishing. Deleted products are retained for the last 30 removals. The editor shows the last 50 content actions.
+
+The public PWA uses network-first navigation with an offline explanation. Neither customer data nor admin/API responses are placed in the offline cache.

@@ -10,6 +10,7 @@ function harness(){
   const records=new Map(),files=new Map(),code=random(),password=random()
   let id=0
   const store={
+    async list(prefix){return [...records.keys(),...files.keys()].filter(k=>k.startsWith(prefix)).map(path=>({path,time:new Date().toISOString()}))},
     async read(k){return structuredClone(records.get(k))},
     async write(k,body,tag){
       if(records.get(k)?.tag!==tag)throw Object.assign(Error('Conflict'),{http:409})
@@ -28,7 +29,7 @@ function harness(){
     return {data,status:res.status,cookie:res.headers.get('set-cookie')?.split(';')[0]}
   }
   const setup=async()=>(await send('setup',{password,code})).cookie
-  return {send,setup,code,password}
+  return {send,setup,code,password,store}
 }
 test('Seed contains all nine existing records with valid images',()=>{
   assert.deepEqual(validate(seed),seed)
@@ -93,4 +94,94 @@ test('Reject unsafe URLs and invalid references',()=>{
     Object.assign(data.products[0],patch)
     assert.throws(()=>validate(data))
   }
+})
+import {snapshot} from '../lib/archive.js'
+import {totp} from '../lib/security.js'
+test('Variants, gallery and offer prices survive publication while stock levels stay private',async()=>{
+  const {send,setup}=harness(),c=await setup()
+  const doc=(await send('edit',undefined,c)).data
+  const p=doc.data.products[0]
+  Object.assign(p,{offer:'800',price:'999',sku:'A1',newArrival:true,featured:true,variants:[{size:'XL',color:'Ink',stock:3},{size:'S',color:'Ink',stock:0}]})
+  const photo=(await send('upload',readFileSync('assets/campaign.webp'),c)).data.src
+  p.gallery=[photo]
+  assert.ok((await send('media',undefined,c)).data.some(x=>x.src===photo))
+  doc.data.home.announcement='Store test'
+  const saved=await send('draft',doc,c)
+  assert.equal(saved.status,200)
+  assert.equal((await send(photo.split('?')[1])).status,404)
+  assert.equal((await send('publish',saved.data,c)).status,200)
+  const live=(await send('live')).data
+  assert.equal(live.home.announcement,'Store test')
+  assert.equal(live.products[0].offer,'800')
+  assert.equal(live.products[0].gallery[0],photo)
+  assert.equal((await send(photo.split('?')[1])).status,200)
+  assert.deepEqual(live.products[0].variants.map(v=>v.available),[true,false])
+  assert.equal(live.products[0].variants[0].stock,undefined)
+  assert.equal(live.products[0].sizes,'XL')
+  p.variants[0].stock=0
+  doc.version=(await send('edit',undefined,c)).data.version
+  await send('draft',doc,c)
+  assert.equal((await send('preview',undefined,c)).data.products[0].status,'sold')
+  p.variants[0].stock=-1
+  assert.throws(()=>validate(doc.data))
+  p.variants[0].stock=1
+  doc.data.products[1].sku='a1'
+  assert.throws(()=>validate(doc.data))
+  delete doc.data.products[1].sku
+  p.offer='999'
+  assert.throws(()=>validate(doc.data))
+})
+test('Staff can draft catalogue edits only. Disabled credentials and logout revoke access.',async()=>{
+  const {send,setup,password}=harness(),owner=await setup(),pw=random()
+  assert.equal((await send('staff',{current:password,staff:true,password:pw},owner)).status,200)
+  const c=(await send('login',{staff:true,password:pw})).cookie
+  const doc=(await send('edit',undefined,c)).data
+  assert.equal(doc.role,'editor')
+  doc.data.products[0].price='345'
+  doc.data.home.title='Changed'
+  const saved=await send('draft',doc,c)
+  assert.equal(saved.data.data.home.title,seed.home.title)
+  assert.equal(saved.data.data.products[0].price,'345')
+  for(const op of ['publish','restore','rollback','backup','staff','key','password'])assert.equal((await send(op,{},c)).status,403)
+  assert.equal((await send('backups',undefined,c)).status,403)
+  await send('staff',{current:password,staff:false},owner)
+  assert.equal((await send('edit',undefined,c)).status,401)
+  await send('logout',{},owner)
+  assert.equal((await send('edit',undefined,owner)).status,401)
+})
+test('Daily and manual snapshots keep drafts separate, recover deleted styles and rotate',async()=>{
+  const {store,send,setup}=harness(),c=await setup()
+  const doc=(await send('edit',undefined,c)).data
+  const first=doc.data.products.shift()
+  const saved=await send('draft',doc,c)
+  assert.equal(saved.data.trash[0].id,first.id)
+  assert.equal((await send('backup',{},c)).status,200)
+  const recovered=await send('undelete',{version:saved.data.version,id:first.id},c)
+  assert.equal(recovered.data.data.products.length,9)
+  const rollback=await send('rollback',{name:'manual',part:'draft',version:recovered.data.version},c)
+  assert.equal(rollback.data.data.products.length,8)
+  assert.equal((await send('live')).data.products.length,9)
+  const date=new Date('2026-01-01T04:00:00Z')
+  await snapshot(store,true,date)
+  assert.ok((await snapshot(store,true,date)).duplicate)
+  for(let i=1;i<=32;i++)await snapshot(store,true,new Date(+date+i*86400000))
+  const backups=await send('backups',undefined,c)
+  assert.equal(backups.data.length,31)
+  assert.ok(backups.data.some(x=>x.name==='manual'))
+  assert.equal((await send('backups')).status,401)
+})
+test('One-time recovery and optional authenticator protect the owner',async()=>{
+  assert.equal(totp('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',1),'287082')
+  const {send,setup,password}=harness(),c=await setup()
+  const key=(await send('key',{current:password},c)).data.key
+  const enrol=(await send('enrol',{current:password},c)).data
+  const pin=totp(enrol.secretKey,Math.floor(Date.now()/30000))
+  assert.equal((await send('enable',{...enrol,current:password,pin},c)).status,200)
+  assert.equal((await send('login',{password})).status,403)
+  assert.equal((await send('login',{password,pin})).status,403)
+  const next=random()
+  assert.equal((await send('recover',{password:next,code:key})).status,200)
+  assert.equal((await send('edit',undefined,c)).status,401)
+  assert.equal((await send('recover',{password:next,code:key})).status,403)
+  assert.equal((await send('login',{password:next})).status,200)
 })

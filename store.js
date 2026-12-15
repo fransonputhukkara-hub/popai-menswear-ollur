@@ -1,8 +1,7 @@
 let items=[],shop,groups=[]
 const preview=new URLSearchParams(location.search).get("preview")==="1"
 const esc=value=>String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;")
-const price=p=>p.price?'₹'+Number(p.price).toLocaleString('en-IN'):''
-const details=p=>[p.color,price(p),p.status==='sold'?'Sold out':''].filter(Boolean).map(esc).join(' · ')
+const details=p=>[esc(p.color),displayPrice(p),p.status==='sold'?'Sold out':''].filter(Boolean).join(' · ')
 const $=s=>document.querySelector(s)
 const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>'
 const get=id=>items.find(p=>p.id===id)
@@ -47,7 +46,7 @@ function addButton(p,css='solid'){
 
 function card(p){
   return `<article>
-    <button class="item" data-open="${p.id}"><span><img loading="lazy" src="${p.src}" alt=""></span><span class="itemName">${esc(p.name)}</span><span class="meta">${details(p)}</span></button>
+    <button class="item" data-open="${p.id}"><span>${saleLabel(p)}<img loading="lazy" src="${p.src}" alt=""></span><span class="itemName">${esc(p.name)}</span><span class="meta">${details(p)}</span></button>
     <button class="save" data-save="${p.id}">${icon('heart')}</button>
     ${page==='wishlist'?addButton(p,'outline'):''}
   </article>`
@@ -55,9 +54,10 @@ function card(p){
 
 function catalogue(){
   const words=field.value.toLowerCase().match(/[a-z0-9]+/g)||[]
+  const passes=refine()
   const list=items.filter(p=>{
-    const text=[p.name,p.group,p.color,p.desc].join(' ').toLowerCase()
-    return (filter==='all'||p.groupId===filter)&&words.every(w=>text.includes(w.length>3?w.replace(/s$/,''):w))
+    const text=[p.name,p.group,p.color,p.desc,p.sku,...coloursOf(p)].join(' ').toLowerCase()
+    return passes(p)&&(filter==='all'||p.groupId===filter)&&words.every(w=>text.includes(w.length>3?w.replace(/s$/,''):w))
   })
   $('#products').innerHTML=list.map(card).join('')
   $('#total').textContent=list.length+(list.length===1?' style':' styles')
@@ -66,22 +66,24 @@ function catalogue(){
   refresh()
 }
 function updateShop(){
+  if(!$('#choices'))return
   const url=new URL(location.href)
   url.search=''
   if(preview)url.searchParams.set('preview','1')
   if(filter!=='all')url.searchParams.set('style',filter)
   if(field.value.trim())url.searchParams.set('q',field.value.trim())
+  for(const [key,value] of new FormData($('#choices')))if(value)url.searchParams.set(key,value)
   history.replaceState(null,'',url)
   catalogue()
 }
-function whatsapp(products){
-  const text="Hi Popai Ollur, could you confirm the price and available sizes for "+(products.length===1?'this style?':'these styles?')+'\n\n'+products.map(p=>p.name+(p.color?' ('+p.color+')':'')+'\n'+(p.url||location.origin+'/shop/?item='+p.id)).join('\n\n')
+function whatsapp(products,chosen){
+  const text='Hello Popai Ollur, please confirm availability and pricing for\n\n'+products.map(p=>linkDetails(p,chosen||savedChoice(p))).join('\n\n')
   return 'https://wa.me/'+shop.whatsapp+'?text='+encodeURIComponent(text)
 }
 function bagRow(p){
   return `<div class="entry"><button data-open="${p.id}" aria-label="View ${esc(p.name)}"><img src="${p.src}" alt=""></button>
-    <div><button class="name" data-open="${p.id}">${esc(p.name)}</button><span class="meta">${esc(p.group)} · ${details(p)}</span>
-    <button class="line" aria-label="Remove ${esc(p.name)} from bag" data-remove="${p.id}">Remove</button></div></div>`
+    <div><button class="name" data-open="${p.id}">${esc(p.name)}</button><span class="meta">${esc(p.group)} · ${details(p)}</span>${savedChoice(p)?'<span class="meta">'+esc(variantLabel(p,savedChoice(p)))+'</span>':''}
+    <button class="line"  aria-label="Remove ${esc(p.name)} from bag" data-remove="${p.id}">Remove</button></div></div>`
 }
 function selections(){
   const isBag=page==='bag',list=[...(isBag?bag:wishlist)].map(get)
@@ -105,16 +107,25 @@ function show(p){
     inside.innerHTML=$('.footNav').innerHTML+'<a href="https://wa.me/'+shop.whatsapp+'" target="_blank" rel="noopener">WhatsApp</a>'
     inside.querySelectorAll('a').forEach(a=>a.className='menuRow')
   }else{
-    inside.innerHTML=`<img src="${p.src}" class="detail" alt="${esc(p.name)} ${esc(p.color)}">
-      <h3>${esc(p.name)}</h3><span class="meta">${esc(p.group)} · ${details(p)}</span><p>${esc(p.desc)}</p>${p.sizes?'<p>Sizes · '+esc(p.sizes)+'</p>':''}
+    inside.innerHTML=`${gallery(p)}
+      <h3>${esc(p.name)}</h3><span class="meta">${esc(p.group)} · ${details(p)}</span><p>${esc(p.desc)}</p>${p.sku?'<small>SKU · '+esc(p.sku)+'</small>':''}${variants(p)}
       ${addButton(p)}
-      <a class="outline" target="_blank" rel="noopener" href="${whatsapp([p])}">Check price &amp; sizes on WhatsApp</a>
+      <a class="outline" id="enquire" target="_blank" rel="noopener" href="${whatsapp([p])}">Check price &amp; sizes on WhatsApp</a>
       <button class="outline" data-save="${p.id}">${icon('heart')}<span></span></button>
       ${p.url?'<a class="line" href="'+esc(p.url)+'" target="_blank" rel="noopener">View Instagram post</a>':''}`
+    const suggestions=items.filter(q=>q.groupId===p.groupId&&p.id!==q.id).slice(0,4)
+    if(suggestions.length)inside.insertAdjacentHTML('beforeend','<h3>Related styles</h3><div class="strip">'+related(suggestions)+'</div>')
+    initGallery()
+    if($('#variant')){
+      const select=$('#variant')
+      select.onchange=()=>$('#enquire').href=whatsapp([p],selectedVariant(p))
+      select.onchange()
+    }
+    recent(p)
   }
   refresh()
   previewLinks()
-  panel.showModal()
+  if(!panel.open)panel.showModal()
   panel.scrollTop=0
 }
 panel.addEventListener('click',e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)panel.close()})
@@ -133,7 +144,14 @@ document.addEventListener('click',e=>{
     if(page==='wishlist')selections()
     else refresh()
   }else if(d.add){
-    if(page==='bag'){panel.close();return}
+    const item=get(d.add)
+    if(item.variants?.length){
+      if(!panel.open){show(item);return}
+      const selected=selectedVariant(item)
+      if(!selected)return
+      try{localStorage.setItem('popai-variant-'+d.add,JSON.stringify(selected))}catch{}
+    }
+    if(page==='bag'){panel.close();if(!bag.has(d.add)){bag.add(d.add);persist()}selections();return}
     bag.add(d.add)
     if(persist()){
       if(panel.open)panel.close()
@@ -221,6 +239,7 @@ function populate(data){
   if(field){
     $('#filters').innerHTML='<button data-filter="all">All</button>'+groups.map(g=>'<button data-filter="'+g.id+'">'+esc(g.name)+'</button>').join('')
   }
+  initCollection(data)
   if(preview){
     const bar=document.createElement('div')
     bar.className='previewBar'

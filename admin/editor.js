@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s)
 const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const screenEl=$('#screen'),modal=$('#modal')
-let state,tab='products',dirty=false,timer,busy=false
+let state,tab='dashboard',dirty=false,timer,busy=false
 const labels={active:'Available',sold:'Sold out',hidden:'Hidden'}
 const setupLink='https://vercel.com/fransonputhukkara-hubs-projects/popai-menswear-ollur/settings/environment-variables'
 function tell(message,error=false){
@@ -54,11 +54,13 @@ function login(setup){
     <p>${setup?'Copy the one-time code from <a href="'+setupLink+'" target="_blank" rel="noopener">Vercel environment variables</a>. Reveal the value of <b>POPAI_SETUP_CODE</b> and enter it below.':'Sign in to update your collection and store information.'}</p>
     <form id="loginForm">${setup?'<label>Setup code<input required name="code" type="password" autocomplete="off"></label>'+passwords():current.replace('Current password','Password').replace('name="current"','name="password"')}
     <button class="black">${setup?'Create password':'Sign in'}</button></form>`
+  if(!setup)signInOptions()
   $('#loginForm').onsubmit=e=>{
     e.preventDefault()
     run(e.submitter,async()=>{
       const values=Object.fromEntries(new FormData(e.target))
       if(setup&&values.confirm!==values.password)throw Error('The passwords do not match.')
+      values.staff=values.access==='staff'
       if(setup)values.code=values.code.trim()
       await call(setup?'setup':'login',values)
       e.target.reset()
@@ -85,7 +87,9 @@ async function start(){
 function status(){
   $('#state').textContent=dirty?'Unsaved changes':state.pending?'Draft saved':'Up to date'
   $('#state').className=state.pending||dirty?'pending':''
-  $('#publish').disabled=!state.pending||dirty||busy
+  const staff=state.role==='editor'
+  for(const node of document.querySelectorAll('[data-tab="home"],[data-tab="contact"],[data-tab="settings"],[data-tab="backups"],#publish'))node.hidden=staff
+  $('#publish').disabled=staff||!state.pending||dirty||busy
   $('#preview').href=(tab==='products'?'/shop/':tab==='contact'?'/visit/':'/')+'?preview=1'
 }
 function draw(){
@@ -95,7 +99,10 @@ function draw(){
     if(b.dataset.tab===tab)b.setAttribute('aria-current','page')
     else b.removeAttribute('aria-current')
   }
-  if(tab==='products'||tab==='groups')listing()
+  if(tab==='dashboard')dashboard()
+  else if(tab==='media')mediaPage()
+  else if(tab==='backups')backupPage()
+  else if(tab==='products'||tab==='groups')listing()
   else if(tab==='settings')settings()
   else pageForm()
 }
@@ -103,7 +110,7 @@ async function save(data){
   state=await call('draft',{data,version:state.version})
   modal.close()
   draw()
-  tell('Draft saved. Preview or publish when ready.')
+  tell(state.role==='editor'?'Draft saved for owner review.':'Draft saved. Preview or publish when ready.')
 }
 function listing(){
   const products=tab==='products'
@@ -111,7 +118,7 @@ function listing(){
     ${products?'<div class="controls"><input type="search" aria-label="Search products" placeholder="Search products"><select aria-label="Filter by category"><option value="">All categories</option>'+state.data.groups.map(g=>'<option>'+esc(g.name)+'</option>').join('')+'</select><small id="match"></small></div>':''}
     <div id="rows"></div>`
   $('#new').onclick=()=>edit(-1)
-  if(products){$('.controls input').oninput=rows;$('.controls select').onchange=rows}
+  if(products){csvControls();$('.controls input').oninput=rows;$('.controls select').onchange=rows}
   rows()
 }
 function rows(){
@@ -119,10 +126,10 @@ function rows(){
   const q=$('.controls input')?.value.toLowerCase(),cat=$('.controls select')?.value
   let total=0
   const html=list.map((p,i)=>{
-    if(products&&((cat&&cat!==p.group)||!(p.name+' '+p.color+' '+p.group).toLowerCase().includes(q)))return ''
+    if(products&&((cat&&cat!==p.group)||!(p.name+' '+p.color+' '+p.group+' '+(p.sku||'')).toLowerCase().includes(q)))return ''
     total++
     const photo=p.src?`<img src="${esc(p.src)}" alt="">`:`<span class="swatch" style="background-image:url(/assets/styles.webp);background-position:${i%3*50}% center"></span>`
-    const info=products?[p.color,p.price?'₹'+p.price:'',p.sizes].filter(Boolean).join(' · '):p.summary
+    const info=products?[p.color,p.sku,p.price?'₹'+p.price:'',p.offer?'Offer ₹'+p.offer:'',p.variants?.length?p.variants.reduce((total,v)=>total+v.stock,0)+' units':p.sizes].filter(Boolean).join(' · '):p.summary
     const count=state.data.products.filter(item=>item.group===p.name).length
     return `<div class="row ${products?'':'groupRow'}">
       ${photo}<div><strong>${esc(p.name)}</strong><small>${esc(info)}</small></div>
@@ -157,9 +164,10 @@ function file(key,label,src,hint,land=false){
     <label>${label}<input type="file" name="${key}" accept="image/png,image/jpeg,image/webp"><small>${hint}</small></label></div>`
 }
 function track(form){
+  enablePickers(form)
   form.oninput=()=>{dirty=true;status()}
   form.onchange=e=>{
-    if(e.target.type!=='file'||!e.target.files[0])return
+    if(!e.target.closest('.file')||e.target.type!=='file'||!e.target.files[0])return
     const box=e.target.closest('.file')
     const old=box.firstElementChild,img=new Image()
     if(old.src?.startsWith('blob:'))URL.revokeObjectURL(old.src)
@@ -186,6 +194,7 @@ async function collect(form,base){
   for(const [key,value] of new FormData(form)){
     if(typeof value==='string')values[key]=value.trim()
     else if(value.size)values[key]=await upload(value)
+    else if(form.elements.namedItem(key)?.dataset.src)values[key]=form.elements.namedItem(key).dataset.src
   }
   return values
 }
@@ -194,21 +203,29 @@ function edit(index){
   const data=state.data,original=data[tab][index]||{id:crypto.randomUUID(),src:''}
   const f=(k,...args)=>field(k,args[0],original[k],...args.slice(1))
   $('#modal h2').textContent=(fresh?'Add ':'Edit ')+kind
-  let html=products?file('src','Product photo',original.src,'Portrait photos work best.')+
+  let html=products?albumFields()+
     f('name','Product name',85,'text',false,true)+
     select('group','Category',data.groups.map(g=>[g.name,g.name]),original.group)+
     select('status','Availability',Object.entries(labels),original.status)+
-    f('color','Colour',60,'text',true)+f('price','Price in ₹ (optional)',10,'text',true)+
-    f('sizes','Sizes (optional)',90,'text',true,true)+f('desc','Description',600,'area',true,true)+f('url','Instagram post (optional)',600,'url',true,true):
+    f('sku','Item code / SKU',40,'text',true)+f('color','Colour',60,'text',true)+
+    f('price','Regular price (₹)',10,'text',true)+f('offer','Offer price (₹)',10,'text',true)+
+    '<label class="tick"><input id="featured" type="checkbox" '+(original.featured?'checked':'')+'>In lookbook</label><label class="tick"><input id="newArrival" type="checkbox" '+(original.newArrival?'checked':'')+'>New arrival</label>'+
+    f('sizes','Sizes (optional)',90,'text',true,true)+variantFields()+f('desc','Description',600,'area',true,true)+f('url','Instagram post (optional)',600,'url',true,true):
     file('src','Category photo',original.src,'Optional. Leave blank to use a campaign portrait.')+f('name','Category name',26,'text',false,true)+f('summary','Homepage description',70,'area',true,true)
   $('#editArea').innerHTML=`<form class="fields">${html}<p id="formError" class="wide error" role="alert" hidden></p><div class="buttons">${fresh?'':'<button type="button" id="delete" class="danger">Delete</button>'}<button class="black">Save draft</button></div></form>`
   const form=$('#editArea form')
+  const photos=products&&albumSetup(original),variants=products&&setupVariants(original)
   track(form)
   form.onsubmit=e=>{
     e.preventDefault()
     run(e.submitter,async()=>{
       const entry=await collect(form,original),draft=structuredClone(data)
-      if(products&&!entry.src)throw Error('Add a product photo first.')
+      if(products){
+        entry.variants=variants()
+        entry.featured=$('#featured').checked
+        entry.newArrival=$('#newArrival').checked
+        await photos(entry)
+      }
       if(fresh)draft[tab].unshift(entry)
       else draft[tab][index]=entry
       if(!products&&!fresh)for(const p of draft.products)if(p.group===original.name)p.group=entry.name
@@ -227,7 +244,7 @@ function edit(index){
 }
 function pageForm(){
   const home=tab==='home',entry=state.data[tab],f=(key,name,...opts)=>field(key,name,entry[key],...opts)
-  const controls=home?'<h2 class="wide">Main campaign</h2>'+
+  const controls=home?f('announcement','Announcement bar (leave blank to hide)',135,'text',true,true)+'<h2 class="wide">Main campaign</h2>'+
     file('hero','Model image',entry.hero,'Use a transparent portrait so the POPAI lettering stays visible.')+
     f('tagline','Left caption',38,'area')+f('season','Collection caption',32,'area')+f('year','Year',8)+f('action','Shop button',22)+
     '<h2 class="wide">Second banner</h2>'+file('banner','Banner image',entry.banner,'Use a wide landscape photo with space for text on the left.',true)+
@@ -259,12 +276,13 @@ function settings(){
     <section><h2>Change password</h2><form id="password">${current}${passwords()}<button class="black">Update password</button></form></section></div>`
   $('#discard').onclick=()=>revision('discard','Discard draft?','All unpublished changes will be lost.','Discard')
   $('#restore').onclick=()=>revision('restore','Restore previous version?','This replaces your current draft with the previous published version.','Restore')
+  securityControls()
   $('#password').onsubmit=e=>{
     e.preventDefault()
     run(e.submitter,async()=>{
       const values=Object.fromEntries(new FormData(e.target))
       if(values.confirm!==values.password)throw Error('The passwords do not match.')
-      await call('password',values);e.target.reset();tell('Password changed. Other sessions have been signed out.')
+      await call('password',values);await openEditor();tell('Password changed. Generate a new recovery key.')
     })
   }
 }
