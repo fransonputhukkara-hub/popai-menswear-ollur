@@ -25,3 +25,11 @@ For bulk edits, use the CSV template in Products. Use UTF-8 and preserve IDs to 
 Production uses a sensitive CRON_SECRET for /api/backup. The daily schedule starts in the 21:00 UTC hour. Snapshots retain published content and the draft across 30 rotating day slots, plus one replaceable manual snapshot. Backups are in the same private store as production. They contain photo references, not image copies or login credentials. Keep separate originals and download the catalogue JSON periodically. Restore into a draft and check every referenced photo before publishing. Deleted products are retained for the last 30 removals. The editor shows the last 50 content actions.
 
 The public PWA uses network-first navigation with an offline explanation. Neither customer data nor admin/API responses are placed in the offline cache.
+
+## Phase 2 shopping flow
+
+Published product pages live at /product/{id}. Changing a product name preserves the URL. Legacy /shop/?item={id} links redirect in the browser. The product function renders public metadata and embeds only the visible catalogue. Draft previews request data with the editor session, use a separate bag and cannot open an order link.
+
+The shop saves active filters and sorting in the address. Stock, size and colour checks apply together to one variant. Prices sort by the actual selling price, with unpriced styles last. Add general sizes as comma-separated labels or use the variant rows for quantity checks. An empty size list lets the shopper type a request. A missing price means the store must quote it.
+
+The local bag groups items by style, colour and size, with a limit of 40 lines and 99 units per line. Public POST /api/order checks the published catalogue again and prepares a WhatsApp message. It creates no order record, reserves no units, collects no payment and sends no messages. Customer notes are appended in the browser. Store staff must confirm the order and maintain stock. Use npm test before deployment.

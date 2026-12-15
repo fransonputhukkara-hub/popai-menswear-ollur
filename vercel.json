@@ -40,5 +40,16 @@
   ],
   "regions": [
     "bom1"
-  ]
+  ],
+  "rewrites": [
+    {
+      "source": "/product/:id",
+      "destination": "/api/product?id=:id"
+    }
+  ],
+  "functions": {
+    "api/product.js": {
+      "includeFiles": "shop/index.html"
+    }
+  }
 }
