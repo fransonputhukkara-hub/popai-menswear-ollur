@@ -32,25 +32,44 @@ function styleNotes(h,groups){
   syncSlide()
 }
 function fitGuide(h,contact){
-  const labels=['Chest width','Shoulders','Length']
   $('#fitHeading').textContent=h.fitTitle
   $('#fitIntro').textContent=h.fitIntro
-  $('#measurements').innerHTML=labels.map((label,i)=>`<div class="step">
-    <button aria-expanded="${!i}" aria-controls="step-${i}"><span>0${i+1}</span>${label}</button>
-    <p id="step-${i}" ${i?'hidden':''}>${esc(h['fit'+(i+1)])}</p></div>`).join('')
-  const buttons=document.querySelectorAll('.step button')
-  buttons.forEach((button,i)=>button.onclick=()=>{
-    const opening=button.getAttribute('aria-expanded')!=='true'
-    buttons.forEach((b,n)=>{
-      const active=opening&&n===i
-      b.setAttribute('aria-expanded',String(active))
-      $('#step-'+n).hidden=!active
-      $('[data-axis="'+(n+1)+'"]').classList.toggle('active',active)
+  const tabs=Array.from($('#measurements').children)
+  const tips=tabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')))
+  const rulers=document.querySelectorAll('.technical .ruler')
+  function select(index){
+    tabs.forEach((tab,i)=>{
+      const selected=index===i
+      tab.setAttribute('aria-selected',String(selected))
+      tab.tabIndex=selected?0:-1
+      tips[i].setAttribute('aria-hidden',String(!selected))
+      rulers[i].classList.toggle('active',selected)
     })
-    $('#drawingTitle').textContent=opening?'Shirt showing where to measure '+labels[i].toLowerCase():'Shirt outline'
+    const back=tabs[index].id==='shouldersTab'
+    $('.technical').classList.toggle('back',back)
+    $('#fitView').textContent=back?'Back view':'Front view'
+    $('#fitCount').textContent='0'+(index+1)+' / 03'
+  }
+  tabs.forEach((tab,i)=>{
+    tips[i].textContent=h['fit'+(i+1)]
+    tab.onclick=()=>select(i)
+    tab.onkeydown=event=>{
+      let next
+      switch(event.key){
+        case 'ArrowRight':next=(i+1)%tabs.length;break
+        case 'ArrowLeft':next=(i+tabs.length-1)%tabs.length;break
+        case 'Home':next=0;break
+        case 'End':next=tabs.length-1;break
+        default:return
+      }
+      event.preventDefault()
+      select(next)
+      tabs[next].focus()
+    }
   })
+  select(0)
   $('.fitContact').href='https://wa.me/'+contact.whatsapp+'?text='+encodeURIComponent('Hi Popai, can you help me pick a shirt size based on my measurements?')
-  $('.fitContact').target='_blank';$('.fitContact').rel='noopener'
+  if(location.hash==='#fit-guide')requestAnimationFrame(()=>$('#fit-guide').scrollIntoView({behavior:'instant'}))
 }
 function populateHome(h,contact,groups){
   document.body.classList.add('homeReady')

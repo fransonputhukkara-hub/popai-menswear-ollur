@@ -15,7 +15,7 @@
 @keyframes lettering{from{transform:translateX(1.1%) scale(1.025)}to{transform:translateX(-1.1%) scale(.968)}}
 @keyframes light{from{background-position:0% 50%}to{background-position:100% 50%}}
 .hero .motionToggle{position:absolute;right:var(--gutter);top:4%;border:1px solid #16161477;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;z-index:2}
-.notes,.fitGuide,.ollur{padding:clamp(68px,7.4vw,150px) var(--gutter);overflow-wrap:anywhere}
+.notes,.ollur{padding:clamp(68px,7.4vw,150px) var(--gutter);overflow-wrap:anywhere}
 .notes h2,.fitGuide h2,.ollur h2{font-size:clamp(2.8rem,5.5vw,7rem);line-height:.95;letter-spacing:-.055em;font-weight:550}
 .notesHeader,.slideTools,.visitDetails>div{display:flex;align-items:center;gap:24px}
 .notesHeader{justify-content:space-between;margin-bottom:clamp(28px,3.5vw,70px);align-items:end}
@@ -24,32 +24,67 @@
 .lookImage img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;transition:transform .7s}
 .look:first-child img{object-position:50% 60%}
 .look h3{display:flex;align-items:baseline;gap:14px;letter-spacing:-.026em;font-weight:500;font-size:clamp(1.15rem,1.95vw,2.65rem);margin:24px 0 12px}
-.look h3 span,.step button span{font-size:.75rem;letter-spacing:.09em;font-weight:400;font-variant-numeric:tabular-nums}
+.look h3 span{font-size:.75rem;letter-spacing:.09em;font-weight:400;font-variant-numeric:tabular-nums}
 .look h3 span,.ollur .kicker,.slideTools button{color:var(--rust)}
 .look p,.fitGuide p,.visitDetails{font-size:clamp(1rem,1.13vw,1.45rem);line-height:1.6;font-weight:400}
 .look p{max-width:40ch;color:#4b4a47}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.photoMotion:not(.photosPaused) .lookImage:hover img{transform:scale(1.035)}}
-.fitGuide{background:var(--ink);color:var(--paper);display:grid;grid-template-columns:1fr 1.1fr;column-gap:7vw;grid-template-areas:"lead drawing" "steps drawing";align-items:center}
+
+.fitGuide{
+  display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"drawing lead" "drawing steps";
+  column-gap:6vw;align-items:center;background:var(--ink);color:var(--paper);
+  padding:clamp(52px,5.5vw,110px) var(--gutter);overflow-wrap:anywhere
+}
 .fitLead{grid-area:lead;align-self:end}
-.fitLead h2{max-width:9ch}
-.fitLead p{margin:24px 0 30px;max-width:47ch;color:#cfceca}
-.technical{grid-area:drawing}
-.technical svg{display:block;width:100%;max-height:630px}
-.shirtLines{stroke:#e2e0db;stroke-width:1.45}
-.stitch{stroke-width:1;stroke:#93918c}
-.ruler{opacity:0;transition:opacity .25s;fill:var(--orange)}
-.ruler.active{opacity:1}
-.ruler path{stroke:var(--orange);stroke-width:3;stroke-dasharray:8 5}
+.fitLabel,.fitCaption,.fitContact{display:flex;align-items:center;text-transform:uppercase;font-weight:600}
+.fitLabel{gap:12px;font-size:clamp(.72rem,.9vw,1.15rem);letter-spacing:.18em;color:#ffa25d;margin-bottom:1.6em}
+.fitLabel svg{width:2.25em;fill:none;stroke:currentColor;stroke-width:1.6}
+.fitGuide h2{font-size:clamp(2rem,5vw,7rem)}
+.fitLead p{margin:1.15em 0 1.5em;color:#e1dad5;max-width:48ch}
+/* Two equal square views share one file. The overlay scales with each square. */
+.technical{grid-area:drawing;aspect-ratio:1;width:100%;position:relative;overflow:hidden;background:#d9d2cb;color:var(--ink)}
+.technical img{position:absolute;inset:0;width:200%;height:100%;max-width:none}
+.technical .reverse{left:-100%;opacity:0}
+.technical.back .reverse{opacity:1}
+.fitCaption{position:absolute;top:5%;left:5%;right:5%;justify-content:space-between;font-size:clamp(.65rem,.85vw,1.1rem);letter-spacing:.13em;font-variant-numeric:tabular-nums}
+.technical svg{position:absolute;inset:0;width:100%;height:100%}
+.ruler{display:none;filter:drop-shadow(0 1px 2px #25180866)}
+.ruler.active{display:block}
+.ruler circle{fill:var(--orange);stroke:white;stroke-width:3}
+.ruler path{stroke:#ff943e;stroke-width:4;stroke-dasharray:8 5}
 .fitSteps{grid-area:steps;align-self:start}
-#measurements{border-top:1px solid #726b6d}
-.step{border-bottom:1px solid #726b6d}
-.step button{font-size:clamp(1.1rem,1.5vw,2.1rem);display:flex;width:100%;align-items:center;gap:20px;padding:19px 0;font-weight:400}
-.step button span{color:#c9c7c5}
-.step button[aria-expanded=true],.step button[aria-expanded=true] span,.step button:after,.fitContact{color:var(--orange)}
-.step button:after{content:'+';margin-left:auto;font-size:1.3rem}
-.step button[aria-expanded=true]:after{content:'−'}
-.step p{padding:0 0 21px 38px;max-width:52ch;color:#c9c9c6;font-size:clamp(.96rem,1.05vw,1.35rem)}
-.fitContact{margin-top:32px}
+#measurements{display:grid;grid-template-columns:1.15fr 1fr .85fr;border-bottom:1px solid #81797b}
+#measurements button{
+  position:relative;text-align:center;min-height:48px;padding:.95em 0;color:#eee8e4;
+  font-size:clamp(.95rem,1.25vw,1.65rem);font-weight:500
+}
+#measurements button[aria-selected=true],#measurements button:hover{color:#ffa25d}
+#measurements button[aria-selected=true]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--orange)}
+.fitTips{display:grid;margin:1.35em 0 2em}
+.fitTips p{grid-area:1/1;max-width:48ch}
+.fitTips p[aria-hidden=true]{visibility:hidden}
+.fitTips p:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
+.fitContact{width:fit-content;gap:.8em;background:var(--orange);color:#251c1a;font-size:clamp(.8rem,1vw,1.2rem);letter-spacing:.07em;padding:1.1em 1.5em}
+.fitContact:hover{background:#ffa25d}
+.fitContact .icon:last-child{width:1.25em;height:1.25em;margin-left:.7em}
+@media(prefers-reduced-motion:no-preference){
+  .photoMotion:not(.photosPaused) .technical .reverse{transition:opacity .3s}
+  .photoMotion:not(.photosPaused) .technical svg.photoVisible .ruler.active,
+  .photoMotion:not(.photosPaused) #measurements button[aria-selected=true]:after{animation:fitTrace .48s ease-out}
+}
+@keyframes fitTrace{from{clip-path:inset(0 100% 100% 0)}to{clip-path:inset(0)}}
+@media(max-width:760px){
+  .fitGuide{grid-template-columns:100%;grid-template-areas:"lead" "drawing" "steps";padding-block:38px}
+  .fitLead,.fitSteps,.technical{width:min(100%,460px);justify-self:center}
+  .fitLabel{font-size:.67rem;margin-bottom:14px}
+  .fitLead p,.fitTips p{font-size:.94rem;line-height:1.45}
+  .fitLead p{margin:12px 0 20px}
+  .technical{width:min(100%,46svh,460px)}
+  #measurements{margin-top:6px}
+  #measurements button{font-size:clamp(.84rem,3.85vw,1rem)}
+  .fitTips{margin:16px 0 22px}
+  .fitContact{width:100%;justify-content:center}
+}
 .ollur{display:grid;grid-template-columns:1.25fr 1fr;gap:7vw;align-items:center;background:var(--shell)}
 .ollur .kicker{font-size:.82rem}
 .ollur h2{max-width:8ch;font-size:clamp(3.5rem,7vw,10rem);margin-top:25px}
@@ -60,8 +95,7 @@
 body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
 @media(max-width:960px){
   .hero{--pan:2.5vw}
-  .notes,.fitGuide,.ollur{padding-block:62px}
-  .fitGuide{column-gap:3vw}
+  .notes,.ollur{padding-block:62px}
   .ollur{grid-template-columns:1fr 1fr;gap:4vw}
   .visitDetails{padding-left:4vw}
   .visitDetails>div{gap:15px}.visitDetails .solid{padding-inline:18px}
@@ -81,12 +115,6 @@ body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
   .look{flex:0 0 89%;scroll-snap-align:start;min-width:0}
   .lookImage{aspect-ratio:4/5;max-height:65svh}
   .look h3{font-size:1.45rem;margin:20px 0 9px}
-  .fitGuide{display:flex;flex-direction:column;align-items:stretch}
-  .fitLead,.fitSteps{align-self:stretch}
-  .fitLead h2{max-width:none}
-  .fitLead p{margin:15px 0 10px}
-  .technical svg{width:min(90%,370px);margin:0 auto 12px}
-  .step button{padding:16px 0}.step p{padding-left:0}
   .ollur{display:block}
   .ollur h2{font-size:clamp(3.2rem,13.4vw,5rem);margin-top:20px}
   .visitDetails{border-left:none;padding:25px 0 0;margin-top:28px;border-top:1px solid #c0bfbb}
@@ -98,7 +126,7 @@ body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
 @media(max-width:500px){
   .heroActions{justify-content:flex-start;padding-left:5%;gap:6vw}
   .hero .motionToggle{bottom:7%;right:5%}
-  .notes,.fitGuide,.ollur{padding-block:50px}
+  .notes,.ollur{padding-block:50px}
 }
 @media(max-width:370px){.notes h2{font-size:1.64rem}.slideTools{gap:0}.slideTools button{width:28px}.heroActions .solid{padding-inline:1.4em}}
 @media(prefers-reduced-motion:reduce){.hero .model,.hero h1 svg{translate:none!important}}
@@ -124,9 +152,6 @@ body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
               var(--focus,none) 1.3s ease-out paused;
   }
   .photoMotion .story.arriving{--focus:focusIn}
-  .photoMotion .technical svg.arriving .shirtLines>use[href="#halfShirt"]{
-    animation:drawSeams 1.65s ease-in-out;
-  }
   .photoMotion .ruler.active path{animation:measure 2.2s linear infinite paused}
   .photoMotion:not(.photosPaused) .story.photoVisible:after,
   .photoMotion:not(.photosPaused) .photoVisible .photo:after,
@@ -151,7 +176,6 @@ body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
 @keyframes driftAcross{from{scale:1.055;translate:-2% 2%}to{scale:1.105;translate:3% -3%}}
 @keyframes pullBack{from{scale:1.115}to{scale:1}}
 @keyframes trackLeft{from{scale:1.1;translate:4% 0}to{scale:1.1;translate:-4% 0}}
-@keyframes drawSeams{from{stroke-dasharray:0 1200}to{stroke-dasharray:1200 1200}}
 @keyframes measure{to{stroke-dashoffset:-26}}
 
 /* Seasonal display follows the Christmas announcement in the editor. */
