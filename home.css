@@ -149,3 +149,77 @@ body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
 @keyframes trackLeft{from{scale:1.1;translate:4% 0}to{scale:1.1;translate:-4% 0}}
 @keyframes drawSeams{from{stroke-dasharray:0 1200}to{stroke-dasharray:1200 1200}}
 @keyframes measure{to{stroke-dashoffset:-26}}
+/* Popai carry bag, front print and zipper from the shop's packaging artwork. */
+.hero,.hero.cinematic{
+  --pan:1.9vw;--scale:1.035;
+  display:grid;grid-template-columns:53% 47%;align-items:center;
+  height:auto;min-height:0;background:white;animation:none;
+}
+.campaignCopy{grid-area:1/1;position:relative;z-index:1;margin-left:var(--gutter);padding:4vw 0 13vw}
+.release{display:flex;align-items:center;gap:1em;font-size:clamp(.73rem,1.04vw,1.4rem);text-transform:uppercase;letter-spacing:.22em;font-weight:600}
+.release:before{content:"";width:3.3em;height:3px;background:var(--orange)}
+.release b{font-weight:inherit;border-left:1px solid #aba9a7;padding-left:1em}
+.campaignCopy h1{
+  position:static;transform:none;width:auto;height:auto;color:var(--ink);
+  margin:1.85vw 0 2.8vw -.045em;text-transform:uppercase;
+  font-size:7.05vw;line-height:.91;letter-spacing:-.049em;font-weight:750;
+  white-space:pre-line;overflow-wrap:anywhere;
+}
+.campaignCopy h1.long{font-size:4.5vw}
+.campaignCopy em{color:var(--orange);font-style:normal}
+.campaignCopy .heroActions{position:static;justify-content:flex-start;padding:0;gap:2.2vw}
+.campaignCopy .solid{background:var(--ink);border-color:var(--ink);color:white;gap:1.5em;padding:0 1.9em}
+.campaignCopy .solid span{color:var(--orange)}.campaignCopy .solid svg{width:1.3em;height:1.3em}
+.campaignCopy .solid:hover{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+.campaignCopy .solid:hover span{color:inherit}
+.campaignPhoto{grid-area:1/2;position:relative;width:100%;height:clamp(480px,calc(90svh - var(--nav) - var(--bar)),52vw);min-height:45vw}
+.campaignPhoto .model{height:78%;top:1%;bottom:auto;left:46%}
+.campaignPhoto .model img{object-position:50% 100%}
+.hero.cinematic .model{translate:calc(var(--travel)*1.2vw) calc(var(--travel)*1.4%)}
+.hero .motionToggle{top:4%;right:3.8%;bottom:auto;background:#fffe;border-color:#231f2040}
+.hero .motionToggle:hover{background:var(--ink);color:var(--orange)}
+.bagPrint{position:absolute;inset:0;pointer-events:none}
+.bagPrint svg{position:absolute;width:var(--w);height:var(--w);overflow:visible}
+.bagPrint svg:nth-child(1){--w:6.2vw;top:5%;left:3%;color:var(--orange)}
+.bagPrint svg:nth-child(2){--w:4.6vw;top:11%;left:68%;color:#a5a7a5}
+.bagPrint svg:nth-child(3){--w:4vw;top:33%;left:3%}
+.bagPrint svg:nth-child(4){--w:9.3vw;top:25%;right:-2.5vw}
+.bagPrint svg:nth-child(5){--w:6.8vw;top:46%;left:70%;color:var(--orange)}
+.bagPrint svg:nth-child(6){--w:7vw;top:65%;left:-10%;color:var(--ink)}
+.bagPrint svg:nth-child(7){--w:6.1vw;top:54%;left:-3%;color:#a5a7a5}
+.zipEdge{position:absolute;inset:auto -1px -1px;height:18.8vw;background:url('/assets/zipper.svg') center/100% 100% no-repeat;pointer-events:none}
+.categories{padding-top:2.25vw}
+@media(prefers-reduced-motion:no-preference){
+  .hero.cinematic .bagPrint svg{animation:sway 6s ease-in-out infinite alternate}
+  .hero.cinematic .bagPrint svg:nth-child(even){animation-direction:alternate-reverse;animation-duration:8s}
+  .hero.cinematic.frozen .bagPrint svg{animation-play-state:paused}
+}
+@keyframes sway{from{transform:translateY(-5%) rotate(-6deg)}to{transform:translateY(7%) rotate(5deg)}}
+@media(max-width:940px){
+  .campaignCopy .solid{padding:0 1.35em}
+  .campaignPhoto .model{left:46%;height:77%}
+}
+@media(max-width:760px){
+  .hero,.hero.cinematic{display:flex;flex-direction:column;align-items:stretch;--pan:3vw}
+  .campaignCopy{display:contents}
+  .release{justify-content:center;font-size:clamp(.65rem,2.5vw,.81rem);letter-spacing:.17em;gap:.8em;margin-top:21px}
+  .release:before{display:none}
+  .campaignCopy h1{margin:16px 0 7px;text-align:center;font-size:min(13.35vw,78px);letter-spacing:-.045em}
+  .campaignCopy h1.long{font-size:9vw;padding:0 5%}
+  .campaignPhoto{height:clamp(318px,96vw,475px)}
+  .campaignPhoto .model{height:83%;left:50%;top:1%}
+  .campaignCopy .heroActions{order:4;gap:8vw;background:var(--ink);justify-content:center;padding:4vw 0 8vw;color:white}
+  .campaignCopy .solid{background:var(--orange);border-color:var(--orange);color:var(--ink);gap:.9em}
+  .campaignCopy .solid span{color:inherit}
+  .campaignCopy .line:hover{color:var(--orange)}
+  .hero .motionToggle{width:32px;height:32px;right:4.5%;top:11px}
+  .zipEdge{position:relative;inset:auto;width:100%;height:min(34vw,190px);margin-top:max(-16vw,-95px);margin-bottom:-1px;z-index:1}
+  .bagPrint svg:nth-child(1){--w:12vw;top:5%;left:9%}
+  .bagPrint svg:nth-child(2){--w:10vw;top:10%;left:76%}
+  .bagPrint svg:nth-child(3){--w:15vw;top:30%;left:-2%}
+  .bagPrint svg:nth-child(4){--w:17vw;top:29%;right:-4vw}
+  .bagPrint svg:nth-child(5){--w:11vw;top:54%;left:80%}
+  .bagPrint svg:nth-child(6){--w:8vw;top:48%;left:19%}
+  .bagPrint svg:nth-child(7){--w:15vw;top:60%;left:1%}
+  .categories{padding-top:3vw}
+}

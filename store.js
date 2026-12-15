@@ -150,12 +150,18 @@ function populate(data){
   }
   if(page==='home'){
     const h=data.home
-    textAt('.caption.left',h.tagline)
-    if(h.season!=='New\ncollection')textAt('.caption.right',h.season+'\n'+h.year)
-    else $('.caption.right').lastChild.textContent=h.year
+    const headline=$('.campaignCopy h1')
+    const words=h.tagline.trim().split(/\s+/)
+    const last=document.createElement('em')
+    last.textContent=words.pop()
+    const lead=h.tagline.trim().slice(0,-last.textContent.length)
+    headline.replaceChildren(lead,last)
+    headline.classList.toggle('long',h.tagline.length>23||words.some(w=>w.length>9))
+    textAt('.release span',h.season.replace(/\s+/g,' '))
+    textAt('.release b',h.year)
     $('.model img').src=h.hero
     $('.model img').alt='Popai menswear campaign'
-    textAt('.heroActions .solid',h.action)
+    $('.heroActions .solid').firstChild.textContent=h.action+' '
     textAt('.story .kicker',h.label)
     textAt('.story h2',h.title)
     textAt('.story p:not(.kicker)',h.copy)

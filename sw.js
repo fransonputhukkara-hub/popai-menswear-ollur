@@ -1,4 +1,4 @@
-const cacheName='popai-shell-v3'
+const cacheName='popai-shell-v4'
 const shell=['/offline.html','/style.css','/assets/popai.svg','/assets/icon-192.png?v=2','/assets/icon-512.png?v=2']
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(shell)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

@@ -1,10 +1,10 @@
 /* Popai Mens Casuals — original logo colours, with deeper orange for small text on light surfaces. */
 :root{
-  --ink:#383336;
-  --orange:#f58733;
+  --ink:#231f20;
+  --orange:#f47216;
   --rust:#993d09;
-  --paper:#fcfaf7;
-  --shell:#f0ece7;
+  --paper:#fff;
+  --shell:#f7f6f4;
   --tint:#ffead8;
   --focus:var(--rust);
   accent-color:var(--rust);
@@ -19,7 +19,7 @@ body,h1,h2,h3,p,button,ul{margin:0}body{min-width:305px}html{scroll-behavior:smo
 .utility,header :is(button,nav a,.actions a,.compact a),.line,.solid,.kicker,h2,h3,strong,#filters button,footer div,.outline{text-transform:uppercase}
 .utility{background:var(--ink);color:white;height:var(--bar);padding:0 3.25%;font-size:clamp(.75rem,.82vw,.92rem);letter-spacing:.05em;font-weight:500}
 .utility a{gap:.6em;height:100%}.utility .icon{color:var(--orange);width:1.26em;height:1.26em;stroke-width:1.7}.utility div a+a{border-left:1px solid #888;margin-left:1.5em;padding-left:1.5em;line-height:.87}
-header{height:var(--nav);padding:0 3.8%;position:relative;background:var(--shell)}
+header{height:var(--nav);padding:0 3.8%;position:relative;background:var(--paper)}
 header :is(button,nav a,.actions a,.compact a){font-size:clamp(.78rem,.94vw,1.12rem);font-weight:500;letter-spacing:.045em;min-height:44px;gap:.62em}
 header nav{gap:clamp(1.35rem,2.8vw,4.5rem)}.actions{gap:2.2vw}.actions :is(button,a){font-size:clamp(.75rem,.85vw,1.05rem)}.actions b{font-weight:inherit;margin-left:-.4em}
 header .icon{width:1.7em;height:1.7em}
