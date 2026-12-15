@@ -350,25 +350,17 @@ body>.motionToggle{position:fixed;right:max(14px,env(safe-area-inset-right));bot
 .photo,.story{position:relative;overflow:hidden;isolation:isolate}
 .entry>a:first-child{display:block;overflow:hidden;flex:none}
 .photoMotion .photo:after,.photoMotion .story:after{content:'';position:absolute;inset:0;background:inherit;pointer-events:none;z-index:-2}
-.photoMotion .story:after{transform-origin:60% 0;--push:1.09;--sweep:-2%;--lift:0%}
-.photoMotion .lookImage img{--push:1.095;--sweep:2.5%;--lift:1.65%}
-.photoMotion .photo:after{--push:1.115;--sweep:-2.75%}
-.photoMotion .technical svg{--push:1.038;--sweep:.6%;--lift:-.6%}
 .photoMotion .zoom .detail{--push:1.065;--sweep:1.5%;--lift:-1%}
 .photoMotion .thumbs img,.photoMotion .entry img{--push:1.075;--sweep:1.75%}
-.photoMotion :is(.grid article,.look,.categories a,.mini,.entry,.looks a,.thumbs button):nth-child(even){--direction:alternate-reverse;--duration:7.4s}
-.photoMotion :is(.grid article,.look,.categories a,.mini,.entry,.looks a,.thumbs button):nth-child(3n){--duration:6.6s;--phase:-1.75s}
+.photoMotion :is(.grid article,.mini,.entry,.looks a,.thumbs button):nth-child(even){--direction:alternate-reverse;--duration:7.4s}
+.photoMotion :is(.grid article,.mini,.entry,.looks a,.thumbs button):nth-child(3n){--duration:6.6s;--phase:-1.75s}
 @media(prefers-reduced-motion:no-preference){
-  .photoMotion :is(.lookImage,.item,.looks,.thumbs,.entry,.mini) img,
-  .photoMotion .technical svg,.photoMotion .zoom[aria-pressed=false] .detail,
-  .photoMotion .photo:after,.photoMotion .story:after{
+  .photoMotion :is(.item,.looks,.thumbs,.entry,.mini) img,
+  .photoMotion .zoom[aria-pressed=false] .detail{
     animation:photoPan var(--duration,6s) ease-in-out var(--phase,-.85s) infinite var(--direction,alternate) both paused;
   }
-  .photoMotion:not(.photosPaused) :is(.lookImage,.item,.looks,.thumbs,.entry,.mini) img.photoVisible,
-  .photoMotion:not(.photosPaused) .technical svg.photoVisible,
-  .photoMotion:not(.photosPaused) .zoom[aria-pressed=false] .detail.photoVisible,
-  .photoMotion:not(.photosPaused) .photo.photoVisible:after,
-  .photoMotion:not(.photosPaused) .story.photoVisible:after{animation-play-state:running}
+  .photoMotion:not(.photosPaused) :is(.item,.looks,.thumbs,.entry,.mini) img.photoVisible,
+  .photoMotion:not(.photosPaused) .zoom[aria-pressed=false] .detail.photoVisible{animation-play-state:running}
 }
 @keyframes photoPan{
   from{scale:1;translate:0 0}

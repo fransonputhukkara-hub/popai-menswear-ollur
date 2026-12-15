@@ -29,6 +29,7 @@ function initPhotoMotion(enabled){
     root.classList.toggle('photoMotion',active)
     root.classList.toggle('photosPaused',freeze)
     if(hero){
+      if(freeze||!active)main.querySelectorAll('.arriving').forEach(el=>el.classList.remove('arriving'))
       hero.classList.toggle('cinematic',active)
       hero.classList.toggle('frozen',freeze||!heroVisible)
       if(!active)hero.style.removeProperty('--travel')
@@ -57,7 +58,7 @@ function initPhotoMotion(enabled){
   }
 
   // Filter changes, wishlist updates and bag edits replace the original nodes.
-  const targetSelector='.categories .photo,.story,.lookImage img,.technical svg,.item img,.mini img,.looks img,.entry img,.zoom .detail,.thumbs img'
+  const targetSelector='.categories .photo,.story,.lookImage,.technical svg,.item img,.mini img,.looks img,.entry img,.zoom .detail,.thumbs img'
   const view='IntersectionObserver' in window?new IntersectionObserver(entries=>{
     for(const entry of entries){
       if(entry.target===hero){
@@ -66,10 +67,18 @@ function initPhotoMotion(enabled){
         if(button.parentNode!==container)container.append(button)
         apply()
       }else if(entry.target.isConnected){
-        entry.target.classList.toggle('photoVisible',entry.isIntersecting)
+        const image=entry.target
+        image.classList.toggle('photoVisible',entry.isIntersecting)
+        if(hero){
+          // Ignore the narrow preview of the next slide until it comes into view.
+          const inFrame=entry.intersectionRect.width>=entry.boundingClientRect.width*.16
+          if(!entry.isIntersecting)image.classList.remove('arriving')
+          else if(inFrame&&!paused&&!reduced.matches&&!document.hidden)
+            image.classList.add('arriving')
+        }
       }
     }
-  }):null
+  },{threshold:hero?[0,.16]:0}):null
   function track(node,attach){
     if(node.nodeType!==1)return
     const images=[...node.querySelectorAll(targetSelector)]

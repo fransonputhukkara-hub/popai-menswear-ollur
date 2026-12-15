@@ -36,8 +36,6 @@
 .ruler{opacity:0;transition:opacity .25s;fill:#fff}
 .ruler.active{opacity:1}
 .ruler path{stroke:#fff;stroke-width:3;stroke-dasharray:8 5}
-.ruler.active path{animation:measure .6s ease-out}
-@keyframes measure{from{stroke-dashoffset:52}to{stroke-dashoffset:0}}
 .fitSteps{grid-area:steps;align-self:start}
 #measurements{border-top:1px solid #565653}
 .step{border-bottom:1px solid #565653}
@@ -98,3 +96,53 @@ body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
 }
 @media(max-width:370px){.notes h2{font-size:1.64rem}.slideTools{gap:0}.slideTools button{width:28px}.heroActions .solid{padding-inline:1.4em}}
 @media(prefers-reduced-motion:reduce){.hero .model,.hero h1 svg{translate:none!important}}
+
+/* The frame reveals the photograph once per visit to the viewport.
+   Only the inner layer keeps moving, leaving type and links stationary. */
+@media(prefers-reduced-motion:no-preference){
+  .categories a:nth-child(3n+1){--reveal:sideCurtain;--camera:trackRight;--pace:6s}
+  .categories a:nth-child(3n+2){--reveal:riseIn;--camera:tiltUp;--pace:7s;--delay:85ms}
+  .categories a:nth-child(3n){--reveal:aperture;--camera:pushIn;--pace:5.8s;--delay:165ms}
+  .look:nth-child(1){--reveal:diagonal;--camera:driftAcross;--pace:8s}
+  .look:nth-child(2){--reveal:centreSplit;--camera:pullBack;--pace:6.8s;--delay:100ms}
+  .look:nth-child(3){--reveal:printDevelop;--camera:trackLeft;--pace:7.5s;--delay:200ms}
+  .photoMotion:not(.photosPaused) :is(.photo,.lookImage).arriving{
+    animation:var(--reveal) 1.05s cubic-bezier(.2,.68,.22,1) var(--delay,0s) backwards;
+  }
+  .photoMotion .photo:after,.photoMotion .lookImage img{
+    animation:var(--camera) var(--pace) ease-in-out infinite alternate both paused;
+  }
+  .photoMotion .story:after{
+    transform-origin:64% 0;
+    animation:portrait 9s ease-in-out infinite alternate both paused,
+              var(--focus,none) 1.3s ease-out paused;
+  }
+  .photoMotion .story.arriving{--focus:focusIn}
+  .photoMotion .technical svg.arriving .shirtLines>use[href="#halfShirt"]{
+    animation:drawSeams 1.65s ease-in-out;
+  }
+  .photoMotion .ruler.active path{animation:measure 2.2s linear infinite paused}
+  .photoMotion:not(.photosPaused) :is(.photo,.story).photoVisible:after,
+  .photoMotion:not(.photosPaused) .lookImage.photoVisible img,
+  .photoMotion:not(.photosPaused) .technical svg.photoVisible .ruler.active path{animation-play-state:running}
+  @media(max-width:760px){.look:nth-child(n){--delay:0s}}
+}
+@keyframes sideCurtain{from{clip-path:inset(0 84% 0 0)}to{clip-path:inset(0)}}
+@keyframes riseIn{from{clip-path:inset(78% 0 0);opacity:.25}to{clip-path:inset(0);opacity:1}}
+@keyframes aperture{from{clip-path:circle(14% at 50% 39%)}to{clip-path:circle(80% at 50% 39%)}}
+@keyframes focusIn{from{filter:blur(6px) brightness(1.12)}to{filter:blur(0) brightness(1)}}
+@keyframes diagonal{
+  from{clip-path:polygon(0 0,33% 0,-20% 100%,0 100%)}
+  to{clip-path:polygon(0 0,153% 0,100% 100%,0 100%)}
+}
+@keyframes centreSplit{from{clip-path:inset(0 44%)}to{clip-path:inset(0)}}
+@keyframes printDevelop{from{opacity:.25;filter:brightness(1.6) contrast(.55)}}
+@keyframes trackRight{from{scale:1.1;translate:-4% 0}to{scale:1.1;translate:4% 0}}
+@keyframes tiltUp{from{scale:1.1;translate:0 4%}to{scale:1.1;translate:0 -4%}}
+@keyframes pushIn{from{scale:1}to{scale:1.12}}
+@keyframes portrait{from{scale:1.09;translate:2% 0}to{scale:1.045;translate:-1.4% 0}}
+@keyframes driftAcross{from{scale:1.055;translate:-2% 2%}to{scale:1.105;translate:3% -3%}}
+@keyframes pullBack{from{scale:1.115}to{scale:1}}
+@keyframes trackLeft{from{scale:1.1;translate:4% 0}to{scale:1.1;translate:-4% 0}}
+@keyframes drawSeams{from{stroke-dasharray:0 1200}to{stroke-dasharray:1200 1200}}
+@keyframes measure{to{stroke-dashoffset:-26}}
