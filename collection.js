@@ -2,7 +2,7 @@ const money=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2})
 function saleLabel(p){
   const pct=p.offer?Math.floor((1-p.offer/p.price)*100+1e-7):0
   const label=p.status==='sold'?'Sold out':p.offer?(pct?pct+'% off':'Offer'):p.newArrival?'New arrival':''
-  return label?'<span class="tag">'+label+'</span>':''
+  return label?'<span class="tag'+(p.offer&&p.status!=='sold'?' offer':'')+'">'+label+'</span>':''
 }
 function displayPrice(p){
   if(!p.price)return ''

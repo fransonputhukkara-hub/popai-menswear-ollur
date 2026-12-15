@@ -1,6 +1,6 @@
 /* Separate the campaign layers without deforming the photograph. */
 .hero{--travel:0;--pan:3.2vw;--scale:1.054}
-.hero.cinematic{background:linear-gradient(110deg,#e1e0dc 5%,#eeede9 39%,#e8e7e3 68%,#deddd9 98%);background-size:145% 100%;animation:light 10s ease-in-out infinite alternate}
+.hero.cinematic{background:linear-gradient(110deg,var(--shell) 5%,#f7f3ed 39%,var(--shell) 68%,#e9e1d9 98%);background-size:145% 100%;animation:light 10s ease-in-out infinite alternate}
 .hero.cinematic .model{transform-origin:50% 0;animation:camera 7.5s cubic-bezier(.42,0,.58,1) infinite alternate;translate:calc(var(--travel)*3vw) calc(var(--travel)*4%)}
 .hero.cinematic h1 svg{animation:lettering 7.5s cubic-bezier(.42,0,.58,1) infinite alternate;translate:0 calc(var(--travel)*var(--letter-travel,3%))}
 .hero.frozen,.hero.frozen .model,.hero.frozen h1 svg{animation-play-state:paused}
@@ -21,11 +21,11 @@
 .look:first-child img{object-position:50% 60%}
 .look h3{display:flex;align-items:baseline;gap:14px;letter-spacing:-.026em;font-weight:500;font-size:clamp(1.15rem,1.95vw,2.65rem);margin:24px 0 12px}
 .look h3 span,.step button span{font-size:.75rem;letter-spacing:.09em;font-weight:400;font-variant-numeric:tabular-nums}
-.look h3 span{color:#696961}
+.look h3 span,.ollur .kicker,.slideTools button{color:var(--rust)}
 .look p,.fitGuide p,.visitDetails{font-size:clamp(1rem,1.13vw,1.45rem);line-height:1.6;font-weight:400}
 .look p{max-width:40ch;color:#4b4a47}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.photoMotion:not(.photosPaused) .lookImage:hover img{transform:scale(1.035)}}
-.fitGuide{background:#10100f;color:#f2f1ed;display:grid;grid-template-columns:1fr 1.1fr;column-gap:7vw;grid-template-areas:"lead drawing" "steps drawing";align-items:center}
+.fitGuide{background:var(--ink);color:var(--paper);display:grid;grid-template-columns:1fr 1.1fr;column-gap:7vw;grid-template-areas:"lead drawing" "steps drawing";align-items:center}
 .fitLead{grid-area:lead;align-self:end}
 .fitLead h2{max-width:9ch}
 .fitLead p{margin:24px 0 30px;max-width:47ch;color:#cfceca}
@@ -33,19 +33,20 @@
 .technical svg{display:block;width:100%;max-height:630px}
 .shirtLines{stroke:#e2e0db;stroke-width:1.45}
 .stitch{stroke-width:1;stroke:#93918c}
-.ruler{opacity:0;transition:opacity .25s;fill:#fff}
+.ruler{opacity:0;transition:opacity .25s;fill:var(--orange)}
 .ruler.active{opacity:1}
-.ruler path{stroke:#fff;stroke-width:3;stroke-dasharray:8 5}
+.ruler path{stroke:var(--orange);stroke-width:3;stroke-dasharray:8 5}
 .fitSteps{grid-area:steps;align-self:start}
-#measurements{border-top:1px solid #565653}
-.step{border-bottom:1px solid #565653}
+#measurements{border-top:1px solid #726b6d}
+.step{border-bottom:1px solid #726b6d}
 .step button{font-size:clamp(1.1rem,1.5vw,2.1rem);display:flex;width:100%;align-items:center;gap:20px;padding:19px 0;font-weight:400}
-.step button span{color:#aaa9a6}
+.step button span{color:#c9c7c5}
+.step button[aria-expanded=true],.step button[aria-expanded=true] span,.step button:after,.fitContact{color:var(--orange)}
 .step button:after{content:'+';margin-left:auto;font-size:1.3rem}
 .step button[aria-expanded=true]:after{content:'−'}
 .step p{padding:0 0 21px 38px;max-width:52ch;color:#c9c9c6;font-size:clamp(.96rem,1.05vw,1.35rem)}
 .fitContact{margin-top:32px}
-.ollur{display:grid;grid-template-columns:1.25fr 1fr;gap:7vw;align-items:center;background:#e8e7e3}
+.ollur{display:grid;grid-template-columns:1.25fr 1fr;gap:7vw;align-items:center;background:var(--shell)}
 .ollur .kicker{font-size:.82rem}
 .ollur h2{max-width:8ch;font-size:clamp(3.5rem,7vw,10rem);margin-top:25px}
 .visitDetails{border-left:1px solid #bcbcb6;padding-left:5vw}
