@@ -24,7 +24,7 @@ async function call(op,data){
   const opts=data?{method:'POST',headers:{'X-Popai':'admin','Content-Type':binary?'image/webp':'application/json'},body:binary?data:JSON.stringify(data)}:{}
   const res=await fetch('/api/cms?op='+op,{...opts,cache:'no-store'})
   const result=await res.json().catch(()=>({error:'Unable to complete your request. Try again.'}))
-  if(!res.ok||result.error)throw Error(result.error||'Unable to save. Try again.')
+  if(!res.ok||result.error)throw Object.assign(Error(result.error||'Unable to save. Try again.'),{status:res.status})
   return result
 }
 async function run(button,fn){
@@ -133,9 +133,21 @@ async function publishDraft(){
   tell('Published and verified on the storefront.')
 }
 async function save(data,publish=false){
-  state=await call('draft',{data,version:state.version})
+  const result=await saveWithRecovery(state,data,call,({key,mine,saved})=>{
+    const control=$('.formPage')?.elements.namedItem(key)
+    const label=control?.closest('label')?.firstChild?.textContent||key
+    return confirmAction('Replace the saved '+label.toLowerCase()+'?',
+      'Saved by another edit\n'+(saved||'(blank)')+'\n\nYour change\n'+(mine||'(blank)')+'\n\nCancel keeps your form open.','Use my change')
+  })
+  if(!result)return
+  state=result.saved
   modal.close()
   verification=''
+  if(result.review){
+    draw()
+    tell(state.role==='editor'?'Draft saved with the latest changes for owner review.':'Draft saved with newer changes. Review the preview before publishing.')
+    return
+  }
   if(publish){
     try{await publishDraft()}catch(error){
       draw()

@@ -169,3 +169,6 @@ code{word-break:break-all;display:block;padding:14px;background:#e9e6df;user-sel
 .bulk{padding:0 0 22px}.bulk summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .bulk p{max-width:780px;margin:18px 0;font-size:.92rem}
 #libraryGrid label{padding-block:18px}
+
+#reason{white-space:pre-line;overflow-wrap:anywhere}
+#notice{pointer-events:none}

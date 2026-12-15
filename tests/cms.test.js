@@ -208,3 +208,79 @@ test('The public revision follows confirmed publications only, including repeat 
     visibleRevision=state.published
   }
 })
+
+import {runInNewContext} from 'node:vm'
+const {saveWithRecovery}=runInNewContext(readFileSync('admin/drafts.js','utf8')+'\n;({saveWithRecovery})',{structuredClone})
+async function editors(){
+  const {send,setup,store}=harness(),owner=await setup()
+  const request=async(op,payload)=>{
+    const {status,data}=await send(op,payload,owner)
+    if(status!==200)throw Object.assign(Error(data.error),{status})
+    return data
+  }
+  const base=await request('edit')
+  const change=structuredClone(base.data)
+  change.home.season='Christmas collection'
+  return {base,change,request,store}
+}
+test('Homepage caption survives another tab saving an announcement and price. Publication waits for review',async()=>{
+  const {base,change,request}=await editors()
+  const other=structuredClone(base)
+  other.data.home.announcement='Open on Sunday'
+  other.data.products[0].price='899'
+  await request('draft',other)
+  const result=await saveWithRecovery(base,change,request,()=>assert.fail('unrelated edits'))
+  assert.equal(result.review,true)
+  const draft=await request('edit')
+  assert.equal(draft.data.home.season,'Christmas collection')
+  assert.equal(draft.data.home.announcement,'Open on Sunday')
+  assert.equal(draft.data.products[0].price,'899')
+  assert.equal((await request('live')).home.season,seed.home.season)
+  await request('publish',{version:draft.version})
+  assert.equal((await request('live')).home.season,'Christmas collection')
+})
+test('Two changes to the same caption require a decision. Cancel preserves both edits',async()=>{
+  const {base,change,request}=await editors()
+  const other=structuredClone(base)
+  other.data.home.season='New Year'
+  await request('draft',other)
+  const result=await saveWithRecovery(base,change,request,({key,mine,saved})=>{
+    assert.equal(key,'season');assert.equal(saved,'New Year');assert.equal(mine,'Christmas collection')
+    return false
+  })
+  assert.equal(result,null)
+  assert.equal((await request('edit')).data.home.season,'New Year')
+  assert.equal(change.home.season,'Christmas collection')
+  const accepted=await saveWithRecovery(base,change,request,()=>true)
+  assert.equal(accepted.review,true)
+  assert.equal((await request('edit')).data.home.season,'Christmas collection')
+})
+test('A third editor racing confirmation never gets overwritten',async()=>{
+  const {base,change,request}=await editors()
+  const other=structuredClone(base)
+  other.data.home.season='Weekend'
+  const newer=await request('draft',other)
+  await assert.rejects(saveWithRecovery(base,change,request,async()=>{
+    newer.data.home.season='Festival'
+    await request('draft',newer)
+    return true
+  }),/Draft not saved/)
+  assert.equal((await request('edit')).data.home.season,'Festival')
+})
+test('Saving then publishing does not depend on upload and download ETags having identical formatting',async()=>{
+  const {base,change,request,store}=await editors()
+  const original=store.write
+  store.write=async(...args)=>'W/"'+await original(...args)+'"'
+  const saved=await request('draft',{version:base.version,data:change})
+  assert.equal(saved.version,(await request('edit')).version)
+  const pub=await request('publish',{version:saved.version})
+  assert.equal(pub.version,(await request('edit')).version)
+  await assert.rejects(request('draft',{version:saved.version,data:base.data}),{status:409})
+})
+test('An invalid price is returned as validation feedback, with no conflict retry',async()=>{
+  const {base,change,request}=await editors()
+  change.products[0].price='-5'
+  let count=0
+  await assert.rejects(saveWithRecovery(base,change,(...args)=>{count++;return request(...args)}),{status:400})
+  assert.equal(count,1)
+})
