@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-51 -51 102 102">
+ <defs>
+  <linearGradient id="sun" x1="0" y1="0" x2=".4" y2="1">
+   <stop stop-color="#b35314"/><stop offset=".53" stop-color="#ffa946"/><stop offset="1" stop-color="#fff7ca"/>
+  </linearGradient>
+  <linearGradient id="fold" x1="0" y1="0" x2=".25" y2="1">
+   <stop stop-color="#8c4213"/><stop offset=".5" stop-color="#cf6315"/><stop offset="1" stop-color="#ffb14d"/>
+  </linearGradient>
+  <radialGradient id="glow"><stop stop-color="#fffbe1"/><stop offset="1" stop-color="#ffb134" stop-opacity="0"/></radialGradient>
+  <g id="arm">
+   <path d="M0 1-10-13 0-50 10-13Z" fill="url(#sun)"/>
+   <path d="M0 1V-50L10-13Z" fill="url(#fold)"/>
+   <path d="M0-50V0" stroke="#ffdc87" stroke-width=".65"/>
+   <path d="M4-25 5-19 4-16 3-19ZM-4-25-5-19-4-16-3-19Z" fill="#fffce2"/>
+   <g fill="#fff4b4">
+    <circle cx="2" cy="-30" r=".85"/><circle cx="-2" cy="-30" r=".85"/>
+    <circle cx="4" cy="-13" r="1.1"/><circle cx="-4" cy="-13" r="1.1"/>
+   </g>
+  </g>
+ </defs>
+ <g fill="#eb932e">
+  <path d="M0-50 10-13 47.55-15.45 15.5 5 29.39 40.45 0 16-29.39 40.45-15.5 5-47.55-15.45-10-13Z"/>
+  <use href="#arm"/><use href="#arm" transform="rotate(72)"/><use href="#arm" transform="rotate(144)"/>
+  <use href="#arm" transform="rotate(216)"/><use href="#arm" transform="rotate(288)"/>
+ </g>
+ <circle r="16" fill="url(#glow)"/>
+</svg>

@@ -149,3 +149,69 @@ body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
 @keyframes trackLeft{from{scale:1.1;translate:4% 0}to{scale:1.1;translate:-4% 0}}
 @keyframes drawSeams{from{stroke-dasharray:0 1200}to{stroke-dasharray:1200 1200}}
 @keyframes measure{to{stroke-dashoffset:-26}}
+
+/* Seasonal display follows the Christmas announcement in the editor. */
+.hero.winter{background:radial-gradient(ellipse at 45% 55%,#faf7f1 0%,#e4ebec 50%,#c4d4d9 100%);background-size:116% 100%}
+.winterScene,.snowField,.pineGrove,.pineGrove::before,.pineGrove::after{position:absolute;inset:0;pointer-events:none}
+.winterScene{background:linear-gradient(transparent 66%,#f9fbfb 93%)}
+.pineGrove{top:51%}
+.pineGrove::before,.pineGrove::after{
+  content:'';width:50.2%;background:url(/assets/winter-pines.svg) left bottom/100% 100% no-repeat;
+  mask-image:linear-gradient(to right,#000 0%,#000 9%,#0003 36%,#0006 67%,transparent 100%);
+}
+.pineGrove::after{left:auto;transform:scaleX(-1);top:6%}
+.winter .caption,.winter .heroActions{z-index:1}
+.winter .caption.right{right:9%;text-shadow:0 1px 5px #fffc,0 0 8px #fff}
+.snowField{--fall:360px;inset:calc(-1 * var(--fall)) -40px 0;background:url(/assets/snowfall.svg) repeat;background-size:auto var(--fall)}
+.closeSnow{--fall:550px;opacity:.75;background-position:128px 0;mask-image:linear-gradient(90deg,black 0%,black 35%,#0003 47%,#0002 58%,black 69%,black 100%)}
+.lanterns{position:absolute;top:0;left:68%;width:18%;height:24%}
+.paperStar{
+  position:absolute;top:0;left:50%;width:1px;height:67%;background:#946137a6;transform-origin:top;
+  --size:clamp(58px,5.3vw,108px);--sway:3.8s;--phase:-1s;
+}
+.paperStar::after{
+  content:'';position:absolute;left:50%;bottom:0;transform:translate(-50%,96%);width:var(--size);aspect-ratio:1;
+  background:url(/assets/paper-star.svg) center/contain no-repeat;filter:drop-shadow(0 3px 5px #86461625)
+}
+.paperStar::before{
+  content:'';position:absolute;width:calc(var(--size) * 2.3);aspect-ratio:1;bottom:0;left:50%;transform:translate(-50%,70%);
+  background:radial-gradient(closest-side,#fff5c6bd,transparent)
+}
+.paperStar:first-child{left:11%;height:30%;--size:clamp(33px,3.1vw,61px);--sway:3.3s;--phase:-4s}
+.paperStar:last-child{left:86%;height:43%;--size:clamp(24px,2.35vw,46px);--sway:2.7s;--phase:-2s}
+@media(max-width:760px){
+  .lanterns{left:73%;width:25%;height:17%}
+  .winter .caption.right{right:11%}
+  .paperStar{--size:44px}
+  .paperStar:first-child{--size:24px}
+  .paperStar:last-child{--size:20px}
+  .pineGrove{top:50%;bottom:11%}
+  .pineGrove::before,.pineGrove::after{width:72%;mask-image:linear-gradient(to right,black 0%,#000a 39%,transparent 92%)}
+  .snowField{--fall:290px}
+  .closeSnow{--fall:395px}
+}
+@media(max-width:560px){
+  .winter .model{max-height:65%;width:auto}
+  .winter .caption.right{right:4.5%}
+  .lanterns{left:33%;width:34%;height:11%}
+  .paperStar{--size:clamp(30px,9vw,42px);height:36%}
+  .paperStar:first-child,.paperStar:last-child{height:18%;--size:clamp(14px,4.7vw,23px)}
+  .pineGrove{top:51%;bottom:14%}
+  .pineGrove::before,.pineGrove::after{width:89%;mask-image:linear-gradient(to right,black 0%,#0009 28%,transparent 65%)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .winter.cinematic .snowField{animation:wintryDrift 16s linear infinite}
+  .winter.cinematic .closeSnow{animation-duration:11s;animation-delay:-5s}
+  .winter.cinematic .paperStar{animation:lanternSway var(--sway) ease-in-out var(--phase) infinite alternate}
+  .winter.cinematic .paperStar::before{animation:lanternGlow 3s ease-in-out var(--phase) infinite alternate}
+  .winter.frozen .snowField,.winter.frozen .paperStar,.winter.frozen .paperStar::before{animation-play-state:paused}
+}
+@keyframes wintryDrift{
+  from{transform:translate(0,0)}
+  25%{transform:translate(22px,calc(var(--fall)*.25))}
+  50%{transform:translate(0,calc(var(--fall)*.5))}
+  75%{transform:translate(-16px,calc(var(--fall)*.75))}
+  to{transform:translate(0,var(--fall))}
+}
+@keyframes lanternSway{from{rotate:-5deg}to{rotate:5deg}}
+@keyframes lanternGlow{from{opacity:.46}to{opacity:1}}

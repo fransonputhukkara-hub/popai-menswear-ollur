@@ -38,7 +38,11 @@ function announcementBanner(message,products){
 }
 function initCollection(data){
   const message=data.home.announcement?.trim()
-  if(message)$('.utility').after(announcementBanner(message,data.products))
+  if(message){
+    const banner=announcementBanner(message,data.products)
+    $('.utility').after(banner)
+    if(page==='home'&&banner.classList.contains('festive'))winterCampaign()
+  }
   if(!field)return
   setupFilters()
   $('#noMatches').insertAdjacentHTML('afterend','<section id="recent" class="extra"></section><section id="lookbook" class="extra"></section>')

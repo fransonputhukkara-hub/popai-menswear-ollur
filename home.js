@@ -63,3 +63,21 @@ function populateHome(h,contact,groups){
   $('#mapLink').href=contact.directions
   $('#mapLink').target='_blank';$('#mapLink').rel='noopener'
 }
+
+// Keep the seasonal artwork in the campaign. A plain announcement restores the original scene.
+function winterCampaign(){
+  const hero=$('.hero')
+  if(!hero||hero.classList.contains('winter'))return
+  hero.classList.add('winter')
+  const layer=(className,before)=>{
+    const node=document.createElement('div')
+    node.className=className
+    node.setAttribute('aria-hidden','true')
+    hero.insertBefore(node,before)
+    return node
+  }
+  const scene=layer('winterScene',hero.firstChild)
+  const stars=Array.from({length:3},()=>'<span class="paperStar"></span>').join('')
+  scene.innerHTML='<div class="pineGrove"></div><div class="snowField"></div><div class="lanterns">'+stars+'</div>'
+  layer('snowField closeSnow',$('.heroActions'))
+}

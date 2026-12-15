@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="haze" x2="0" y2="1">
+   <stop stop-color="#769498"/><stop offset="1" stop-color="#e6eded"/>
+  </linearGradient>
+  <g id="bough">
+   <path fill="currentColor" d="M-2-4Q17 22 57 30L49 32 54 36 39 33 45 39 30 34 35 40 20 33 22 38 7 29 1 33-2 27Z"/>
+   <path fill="#fff" opacity=".9" d="M0-6 11 5 14 4 24 14 27 13 38 21 47 23 57 30 41 28 33 24 37 29 21 22 27 27 10 20 16 25 0 18Z"/>
+   <path d="M0 3 10 12 9 9 24 19 19 13 31 20" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+  <g id="pair">
+   <use href="#bough"/>
+   <use href="#bough" transform="translate(0 -4) scale(-.98 1.08)"/>
+  </g>
+  <g id="pine">
+   <path fill="currentColor" d="M0 0-4 203H4Z"/>
+   <use href="#pair" transform="translate(0 151)"/>
+   <use href="#pair" transform="translate(0 134) scale(-.91 .98)"/>
+   <use href="#pair" transform="translate(0 119) scale(.83 1)"/>
+   <use href="#pair" transform="translate(0 102) scale(-.78 .94)"/>
+   <use href="#pair" transform="translate(0 87) scale(.66 .88)"/>
+   <use href="#pair" transform="translate(0 72) scale(-.59 .8)"/>
+   <use href="#pair" transform="translate(0 58) scale(.53 .74)"/>
+   <use href="#pair" transform="translate(0 45) scale(-.45 .69)"/>
+   <use href="#pair" transform="translate(0 32) scale(.34 .63)"/>
+   <use href="#pair" transform="translate(0 22) scale(-.27 .55)"/>
+   <use href="#pair" transform="translate(0 13) scale(.2 .44)"/>
+   <use href="#pair" transform="translate(0 5) scale(-.13 .34)"/>
+  </g>
+  <g id="ridge">
+   <use href="#pine" transform="translate(0 24) scale(.7)"/>
+   <use href="#pine" transform="translate(30 48) scale(.6)"/>
+   <use href="#pine" transform="translate(69 0) scale(.8)"/>
+   <use href="#pine" transform="translate(103 59) scale(.54)"/>
+   <use href="#pine" transform="translate(134 34) scale(.67)"/>
+   <use href="#pine" transform="translate(165 66) scale(.5)"/>
+  </g>
+  <radialGradient id="lamp"><stop stop-color="#fff"/><stop offset=".23" stop-color="#fff4b2"/><stop offset=".5" stop-color="#ffa939" stop-opacity=".7"/><stop offset="1" stop-color="#ffa938" stop-opacity="0"/></radialGradient>
+  <g id="strand" fill="url(#lamp)">
+   <circle cx="-34" cy="-5" r="9"/><circle cx="-14" cy="1" r="8"/><circle cx="6" cy="3" r="8"/>
+   <circle cx="26" cy="2" r="7"/><circle cx="44" cy="-6" r="9"/>
+  </g>
+ </defs>
+ <path d="M0 90Q100 174 336 198T800 303V360H0Z" fill="url(#haze)" opacity=".22"/>
+ <g color="#809c9f" opacity=".3">
+  <use href="#ridge" transform="translate(88 94) scale(.83)"/>
+  <use href="#ridge" transform="translate(226 117) scale(.72)"/>
+  <use href="#ridge" transform="translate(343 162) scale(.57)"/>
+  <use href="#ridge" transform="translate(440 182) scale(.52)"/>
+  <use href="#ridge" transform="translate(530 210) scale(.42)"/>
+  <use href="#ridge" transform="translate(606 232) scale(.29)"/>
+ </g>
+ <path d="M0 174C330 175 341 285 800 276V360H0Z" fill="#e0e9ea"/>
+ <g color="#739093" opacity=".53">
+  <use href="#pine" transform="translate(122 55) scale(1.03)"/>
+  <use href="#pine" transform="translate(189 113) scale(.73)"/>
+  <use href="#pine" transform="translate(242 165) scale(.5)"/>
+  <use href="#ridge" transform="translate(278 168) scale(.65)"/>
+ </g>
+ <path d="M0 213Q99 193 303 248T800 285V360H0Z" fill="#f4f7f7"/>
+ <use href="#pine" color="#507375" transform="translate(80 112) scale(-.94 .9)"/>
+ <use href="#pine" color="#355657" transform="translate(15 5) scale(1.5 1.55)"/>
+ <use href="#strand" transform="translate(15 122) scale(.64)"/>
+ <use href="#strand" transform="translate(22 167) scale(.8)"/>
+ <use href="#strand" transform="translate(20 207)"/>
+ <use href="#strand" transform="translate(30 250) scale(1.18)"/>
+ <path d="M0 258C133 298 470 284 800 309V360H0Z" fill="#fff"/>
+ <path d="M0 320Q207 270 440 320T800 333V360H0Z" fill="#e1eaec" opacity=".46"/>
+</svg>
