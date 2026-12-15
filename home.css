@@ -106,7 +106,7 @@ body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
   .look:nth-child(1){--reveal:diagonal;--camera:driftAcross;--pace:8s}
   .look:nth-child(2){--reveal:centreSplit;--camera:pullBack;--pace:6.8s;--delay:100ms}
   .look:nth-child(3){--reveal:printDevelop;--camera:trackLeft;--pace:7.5s;--delay:200ms}
-  .photoMotion:not(.photosPaused) :is(.photo,.lookImage).arriving{
+  .photoMotion:not(.photosPaused) .arriving :is(.photo,.lookImage){
     animation:var(--reveal) 1.05s cubic-bezier(.2,.68,.22,1) var(--delay,0s) backwards;
   }
   .photoMotion .photo:after,.photoMotion .lookImage img{
@@ -122,8 +122,9 @@ body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
     animation:drawSeams 1.65s ease-in-out;
   }
   .photoMotion .ruler.active path{animation:measure 2.2s linear infinite paused}
-  .photoMotion:not(.photosPaused) :is(.photo,.story).photoVisible:after,
-  .photoMotion:not(.photosPaused) .lookImage.photoVisible img,
+  .photoMotion:not(.photosPaused) .story.photoVisible:after,
+  .photoMotion:not(.photosPaused) .photoVisible .photo:after,
+  .photoMotion:not(.photosPaused) .look.photoVisible .lookImage img,
   .photoMotion:not(.photosPaused) .technical svg.photoVisible .ruler.active path{animation-play-state:running}
   @media(max-width:760px){.look:nth-child(n){--delay:0s}}
 }
