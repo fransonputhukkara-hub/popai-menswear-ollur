@@ -193,7 +193,7 @@ function populate(data){
     document.body.prepend(bar)
   }
   sync()
-
+  initPhotoMotion(data.home.motion!=='off')
 }
 async function loadStore(){
   try{

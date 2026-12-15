@@ -246,7 +246,8 @@ function pageForm(){
   const home=tab==='home',entry=state.data[tab],f=(key,name,...opts)=>field(key,name,entry[key],...opts)
   const controls=home?f('announcement','Announcement bar (leave blank to hide)',135,'text',true,true)+'<h2 class="wide">Main campaign</h2>'+
     file('hero','Model image',entry.hero,'Use a transparent portrait so the POPAI lettering stays visible.')+
-    select('motion','Hero motion',[['on','Animated'],['off','Still']],entry.motion)+
+    select('motion','Storefront image motion',[['on','Animated'],['off','Still']],entry.motion)+
+    '<small class="wide">Applies to the homepage, shop, product galleries, wishlist and bag. Visitors can pause motion on any page.</small>'+
     f('tagline','Left caption',38,'area')+f('season','Collection caption',32,'area')+f('year','Year',8)+f('action','Shop button',22)+
     '<h2 class="wide">Second banner</h2>'+file('banner','Banner image',entry.banner,'Use a wide landscape photo with space for text on the left.',true)+
     f('label','Intro line',36)+f('cta','Collection button',28)+f('title','Headline',32,'area')+f('copy','Description',110,'area')+

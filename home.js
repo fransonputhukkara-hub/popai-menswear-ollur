@@ -1,40 +1,3 @@
-function campaignMotion(enabled){
-  if(!enabled)return
-  const hero=document.querySelector('.hero'),toggle=hero.querySelector('.motionToggle')
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-  let paused=false,inView=true,frame
-  try{paused=localStorage.getItem('popai-motion')==='paused'}catch{}
-  function scroll(){
-    if(paused||reduce.matches||!inView||frame)return
-    frame=requestAnimationFrame(()=>{
-      frame=0
-      const bounds=hero.getBoundingClientRect()
-      const progress=Math.min(1,Math.max(0,-bounds.top/bounds.height))
-      hero.style.setProperty('--travel',String(progress))
-    })
-  }
-  function apply(){
-    const reduced=reduce.matches
-    toggle.hidden=reduced
-    hero.classList.toggle('cinematic',!reduced)
-    hero.classList.toggle('frozen',paused||!inView||document.hidden)
-    toggle.setAttribute('aria-label',paused?'Play hero motion':'Pause hero motion')
-    toggle.querySelector('path').setAttribute('d',paused?'M5 2l12 8-12 8z':'M5 3h3v14H5zm7 0h3v14h-3z')
-    if(reduced)hero.style.removeProperty('--travel')
-    scroll()
-  }
-  toggle.onclick=()=>{
-    paused=!paused
-    try{localStorage.setItem('popai-motion',paused?'paused':'playing')}catch{}
-    apply()
-  }
-  reduce.addEventListener('change',apply)
-  document.addEventListener('visibilitychange',apply)
-  window.addEventListener('scroll',scroll,{passive:true})
-  window.addEventListener('resize',scroll)
-  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;apply()}).observe(hero)
-  apply()
-}
 function styleNotes(h,groups){
   const track=$('#looksTrack')
   $('#notesHeading').textContent=h.notesTitle
@@ -99,5 +62,4 @@ function populateHome(h,contact,groups){
   $('#homeHours').hidden=!contact.hours
   $('#mapLink').href=contact.directions
   $('#mapLink').target='_blank';$('#mapLink').rel='noopener'
-  campaignMotion(h.motion!=='off')
 }

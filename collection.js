@@ -27,7 +27,7 @@ function initCollection(data){
   recent()
 }
 function related(list){
-  return list.map(p=>`<a class="mini" href="${productHref(p)}"><img loading="lazy" src="${esc(p.src)}" alt=""><span>${esc(p.name)}</span><small>${displayPrice(p)}</small></a>`).join('')
+  return list.map(p=>`<a class="mini" href="${productHref(p)}"><span class="miniCrop"><img loading="lazy" src="${esc(p.src)}" alt=""></span><span>${esc(p.name)}</span><small>${displayPrice(p)}</small></a>`).join('')
 }
 function recent(p){
   if(preview)return
@@ -45,11 +45,11 @@ function recent(p){
 function gallery(p){
   const list=[p.src,...(p.gallery||[])]
   return `<button class="zoom" aria-label="Zoom product photo" aria-pressed="false"><img src="${esc(p.src)}" class="detail" alt="${esc(p.name)}"><span>+</span></button>
-    ${list.length>1?'<div class="thumbs">'+list.map((src,i)=>`<button aria-label="Show photo ${i+1}" data-photo="${esc(src)}" aria-pressed="${!i}"><img src="${esc(src)}" alt=""></button>`).join('')+'</div>':''}`
+    ${list.length>1?'<div class="thumbs">'+list.map((src,i)=>`<button aria-label="Show photo ${i+1}" data-photo="${esc(src)}" aria-pressed="${!i}"><span class="thumbCrop"><img src="${esc(src)}" alt=""></span></button>`).join('')+'</div>':''}`
 }
 function initGallery(){
   const zoom=$('.zoom')
-  const setZoom=value=>{zoom.setAttribute('aria-pressed',String(value));zoom.querySelector('span').textContent=value?'−':'+'}
+  const setZoom=value=>{if(!value)$('.detail').style.removeProperty('transform-origin');zoom.setAttribute('aria-pressed',String(value));zoom.querySelector('span').textContent=value?'−':'+'}
   zoom.onclick=e=>{
     const bounds=zoom.getBoundingClientRect()
     $('.detail').style.transformOrigin=e.detail?((e.clientX-bounds.left)/bounds.width*100)+'% '+((e.clientY-bounds.top)/bounds.height*100)+'%':'center'

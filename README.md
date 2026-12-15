@@ -37,3 +37,5 @@ The local bag groups items by style, colour and size, with a limit of 40 lines a
 ## Homepage motion and editorial sections
 
 Homepage settings control the animated hero, the three Style notes images and their category links, the fit guide and the visit heading. The visit section uses the existing Store details. A visitor can pause the motion locally. Reduced-motion preferences turn off the automatic movement. The animation uses layered movement of the original model photo and wordmark. The three new editorial images illustrate styling ideas. They are separate from the product catalogue.
+
+The Storefront image motion setting under Homepage controls the hero, category photos, second banner, editorial looks, fit illustration and customer-facing product imagery. New CMS photos receive the same effect. Motion is suspended for offscreen images, background tabs and zoomed product photos. Pausing on any page persists in that browser. Reduced motion disables automatic animation.
