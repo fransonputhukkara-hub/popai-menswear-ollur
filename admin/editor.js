@@ -246,9 +246,20 @@ function pageForm(){
   const home=tab==='home',entry=state.data[tab],f=(key,name,...opts)=>field(key,name,entry[key],...opts)
   const controls=home?f('announcement','Announcement bar (leave blank to hide)',135,'text',true,true)+'<h2 class="wide">Main campaign</h2>'+
     file('hero','Model image',entry.hero,'Use a transparent portrait so the POPAI lettering stays visible.')+
+    select('motion','Hero motion',[['on','Animated'],['off','Still']],entry.motion)+
     f('tagline','Left caption',38,'area')+f('season','Collection caption',32,'area')+f('year','Year',8)+f('action','Shop button',22)+
     '<h2 class="wide">Second banner</h2>'+file('banner','Banner image',entry.banner,'Use a wide landscape photo with space for text on the left.',true)+
-    f('label','Intro line',36)+f('cta','Collection button',28)+f('title','Headline',32,'area')+f('copy','Description',110,'area'):
+    f('label','Intro line',36)+f('cta','Collection button',28)+f('title','Headline',32,'area')+f('copy','Description',110,'area')+
+    '<h2 class="wide">Style notes</h2>'+f('notesTitle','Section title',38,'text',false,true)+
+    [1,2,3].map(i=>{
+      const k='note'+i
+      return file(k+'Photo','Look '+i,entry[k+'Photo'],'Use a vertical editorial photo.')+
+        f(k+'Title','Heading',45)+select(k+'Group','Link to category',[['catalogue','All styles'],...state.data.groups.map(g=>[g.id,g.name])],entry[k+'Group'])+
+        f(k+'Body','Styling tip',220,'area',false,true)
+    }).join('')+
+    '<h2 class="wide">Fit guide and store visit</h2>'+f('fitTitle','Guide title',38,'text',false,true)+
+    f('fitIntro','Introduction',220,'area',false,true)+['Chest width','Shoulders','Length'].map((label,i)=>f('fit'+(i+1),label,250,'area',false,true)).join('')+
+    f('visitTitle','Visit section title',40,'text',false,true)+'<small class="wide">Address, opening hours and contact links come from Store details.</small>':
     f('location','Location in header',42)+f('title','Visit page title',45)+
     f('address','Store address',350,'area')+f('hours','Opening hours (optional)',125,'area',true)+
     f('phone','Phone',25,'tel')+f('whatsapp','WhatsApp with country code',20,'tel')+

@@ -167,6 +167,7 @@ function populate(data){
       return '<a href="/shop/?style='+g.id+'"><span class="photo" style="'+img+'"></span><span class="categoryText"><strong>'+esc(g.name)+'</strong><span>'+esc(g.summary)+'</span><span class="line">Shop '+esc(g.name)+'</span></span></a>'
     }).join('')
     region.style.setProperty('--n',Math.min(groups.length,3))
+    populateHome(h,shop,groups)
   }
   if(page==='visit'){
     textAt('.storeInfo .kicker',shop.location)

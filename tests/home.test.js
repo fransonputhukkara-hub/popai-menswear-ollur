@@ -1,0 +1,36 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {seed} from '../lib/seed.js'
+import {defaults,photoKeys} from '../lib/home.js'
+import {images,readState} from '../lib/archive.js'
+import {validate,visible} from '../lib/validate.js'
+
+test('Existing live and draft homepages inherit the new sections without losing existing edits',async()=>{
+  const live=structuredClone(seed)
+  for(const key of Object.keys(defaults))delete live.home[key]
+  live.home.tagline='My old campaign'
+  const draft=structuredClone(live)
+  draft.home.title='My draft'
+  const {body,tag}=await readState({read:async()=>({body:{live,draft},tag:'abc'})})
+  assert.equal(tag,'abc')
+  assert.equal(body.live.home.tagline,'My old campaign')
+  assert.equal(body.draft.home.title,'My draft')
+  assert.equal(body.draft.home.fitTitle,'Find your fit')
+  assert.equal(body.live.home.motion,'on')
+  assert.equal(live.home.motion,undefined)
+  assert.deepEqual(validate(live),body.live)
+  for(const k of photoKeys)assert.ok(readFileSync('.'+body.live.home[k]).length)
+})
+test('Editorial images participate in private media rules and motion is optional',()=>{
+  const draft=structuredClone(seed)
+  const src='/api/cms?image=01234567-1234-1234-1234-0123456789ab.webp'
+  draft.home.note2Photo=src;draft.home.motion='off'
+  assert.ok(images(visible(validate(draft))).has(src))
+  assert.ok(!images(visible(seed)).has(src))
+  assert.equal(validate(draft).home.motion,'off')
+  draft.home.note2Photo='https://example.com/photo.webp'
+  assert.throws(()=>validate(draft))
+  draft.home.note2Photo=src;draft.home.motion='bad'
+  assert.throws(()=>validate(draft))
+})

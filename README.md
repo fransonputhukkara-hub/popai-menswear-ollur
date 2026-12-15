@@ -33,3 +33,7 @@ Published product pages live at /product/{id}. Changing a product name preserves
 The shop saves active filters and sorting in the address. Stock, size and colour checks apply together to one variant. Prices sort by the actual selling price, with unpriced styles last. Add general sizes as comma-separated labels or use the variant rows for quantity checks. An empty size list lets the shopper type a request. A missing price means the store must quote it.
 
 The local bag groups items by style, colour and size, with a limit of 40 lines and 99 units per line. Public POST /api/order checks the published catalogue again and prepares a WhatsApp message. It creates no order record, reserves no units, collects no payment and sends no messages. Customer notes are appended in the browser. Store staff must confirm the order and maintain stock. Use npm test before deployment.
+
+## Homepage motion and editorial sections
+
+Homepage settings control the animated hero, the three Style notes images and their category links, the fit guide and the visit heading. The visit section uses the existing Store details. A visitor can pause the motion locally. Reduced-motion preferences turn off the automatic movement. The animation uses layered movement of the original model photo and wordmark. The three new editorial images illustrate styling ideas. They are separate from the product catalogue.

@@ -9,10 +9,12 @@
 <link rel="icon" href="/assets/p.svg">
 <link rel="preload" href="/assets/campaign.webp" as="image">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/home.css">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/icon-192.png">
 <script src="/collection.js" defer></script>
 <script src="/buy.js" defer></script>
+<script src="/home.js" defer></script>
 <script src="/store.js" defer></script>
 </head>
 <body data-page="home">
@@ -52,6 +54,7 @@
 </header>
 <main id="main">
 <section class="hero" aria-label="Popai menswear">
+<button class="motionToggle" aria-label="Pause hero motion" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zm7 0h3v14h-3z"/></svg></button>
 <p class="caption left">Menswear<br>in motion</p>
 <h1><span class="sr">Popai Men’s Wear, Ollur</span><svg viewBox="0 0 907 214" preserveAspectRatio="none" aria-hidden="true"><use href="#mark"/></svg></h1>
 <div class="model"><img fetchpriority="high" src="/assets/campaign.webp" width="1024" height="1536" alt="Monochrome campaign featuring a man in a loose overshirt, cap and wide-leg jeans"></div>
@@ -70,6 +73,60 @@
 <a class="solid" href="/shop/">Explore collection</a></div>
 </section>
 
+<section class="notes" aria-labelledby="notesHeading">
+  <div class="notesHeader">
+    <h2 id="notesHeading">Style notes</h2>
+    <div class="slideTools" hidden>
+      <button id="notesPrev" aria-label="Previous look" aria-controls="looksTrack">←</button>
+      <span aria-live="polite" id="slideCount">01 / 03</span>
+      <button id="notesNext" aria-label="Next look" aria-controls="looksTrack">→</button>
+    </div>
+    <a href="/shop/" class="line">All styles ↗</a>
+  </div>
+  <div id="looksTrack"></div>
+</section>
+<section class="fitGuide" aria-labelledby="fitHeading">
+  <div class="fitLead"><h2 id="fitHeading">Find your fit</h2><p id="fitIntro"></p></div>
+  <div class="technical">
+    <svg viewBox="0 0 520 494" role="img" aria-labelledby="drawingTitle">
+      <title id="drawingTitle">Shirt showing where to measure chest width</title>
+      <defs>
+        <path id="halfShirt" d="M209 46 130 73Q107 78 101 97L57 239Q50 274 39 311L19 389 73 407 126 275 141 214Q149 280 145 361L140 431Q181 456 260 458"/>
+        <g id="needlework">
+          <path d="M100 100Q140 126 141 214M21 377 77 396M25 356 86 375M140 434Q185 451 252 451M132 74Q118 113 141 167"/>
+          <path stroke-dasharray="3 4" d="M104 97Q144 124 145 211M24 372 79 391M144 428Q190 445 252 446M126 80 201 53"/>
+          <path d="M33 337 44 341 64 290 58 287ZM135 235l-9 15M80 258l-17 34M67 311l-9 17M122 165l6 18M165 421l-13-32M166 78l-18 5"/>
+          <circle cx="59" cy="387" r="3"/>
+        </g>
+        <g id="shirtButton"><circle r="3.8"/><path d="m-1-1 2 2m0-2-2 2"/></g>
+      </defs>
+      <g class="shirtLines" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <use href="#halfShirt"/><use href="#halfShirt" transform="translate(520 0) scale(-1 1)"/>
+        <path d="M209 46 224 23Q260 14 296 23L311 46 330 102 285 79 260 100 235 79 190 102ZM224 23Q218 51 260 100 301 51 296 23M224 41Q260 32 296 41M251 94V457M269 94V457"/>
+        <g class="stitch">
+          <use href="#needlework"/><use href="#needlework" transform="translate(520 0) scale(-1 1)"/>
+          <path d="M290 146H357V207L324 223 290 207ZM290 157H357M257 106H263M231 38Q260 66 289 38"/>
+          <path stroke-dasharray="3 3" d="M294 159V204L324 218 353 204V159M255 108V453M265 108V453"/>
+        </g>
+        <use href="#shirtButton" x="260" y="116"/><use href="#shirtButton" x="260" y="168"/><use href="#shirtButton" x="260" y="220"/><use href="#shirtButton" x="260" y="272"/><use href="#shirtButton" x="260" y="324"/><use href="#shirtButton" x="260" y="376"/><use href="#shirtButton" x="260" y="428"/>
+      </g>
+      <g class="ruler active" data-axis="1"><path d="M141 230H379"/><circle cx="141" cy="230" r="5"/><circle cx="379" cy="230" r="5"/></g>
+      <g class="ruler" data-axis="2"><path d="M122 76H398"/><circle cx="122" cy="76" r="5"/><circle cx="398" cy="76" r="5"/></g>
+      <g class="ruler" data-axis="3"><path d="M209 46V455"/><circle cx="209" cy="46" r="5"/><circle cx="209" cy="455" r="5"/></g>
+    </svg>
+  </div>
+  <div class="fitSteps">
+    <div id="measurements"></div>
+    <a class="line fitContact" href="/visit/">Ask about sizing ↗</a>
+  </div>
+</section>
+<section class="ollur" aria-labelledby="visitHeading">
+  <div><p class="kicker">Popai menswear</p><h2 id="visitHeading">See you in Ollur</h2></div>
+  <div class="visitDetails">
+    <address></address><p id="homeHours" hidden></p>
+    <div><a class="solid" id="mapLink" href="/visit/">Get directions ↗</a><a class="line" href="/visit/">Visit store</a></div>
+  </div>
+</section>
 </main>
 <footer><a class="brand" href="/" aria-label="Popai home"><svg viewBox="0 0 907 214" preserveAspectRatio="none"><use href="#mark"/></svg></a><span>© 2026 Popai Menswear</span>
 <div class="footNav"><a href="/">Home</a><a href="/shop/">Shop</a><a href="/wishlist/">Wishlist</a><a href="/bag/">Bag</a><a href="/visit/">Visit store</a></div></footer>
