@@ -1,5 +1,9 @@
 /* Separate the campaign layers without deforming the photograph. */
 .hero{--travel:0;--pan:3.2vw;--scale:1.054}
+/* Keep the wordmark in front through both motion and still states. */
+.hero h1{z-index:1;pointer-events:none}
+.hero .model{mask-image:linear-gradient(#000 15%,#000a 35%,#000a 68%,#000 87%)}
+@media(min-width:561px) and (max-width:760px){.hero .model{left:48%}}
 .hero.cinematic{background:linear-gradient(110deg,var(--shell) 5%,#f7f3ed 39%,var(--shell) 68%,#e9e1d9 98%);background-size:145% 100%;animation:light 10s ease-in-out infinite alternate}
 .hero.cinematic .model{transform-origin:50% 0;animation:camera 7.5s cubic-bezier(.42,0,.58,1) infinite alternate;translate:calc(var(--travel)*3vw) calc(var(--travel)*4%)}
 .hero.cinematic h1 svg{animation:lettering 7.5s cubic-bezier(.42,0,.58,1) infinite alternate;translate:0 calc(var(--travel)*var(--letter-travel,3%))}
