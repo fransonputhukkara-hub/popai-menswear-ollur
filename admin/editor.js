@@ -326,6 +326,10 @@ function pageForm(){
     file('weekendPhoto','Campaign photo',entry.weekendPhoto,'Use a wide landscape photo with the people on the right and a dark area on the left.',true)+
     f('weekendLabel','Intro line',35)+f('weekendTitle','Headline (leave blank to hide banner)',32,'area',true)+
     '<small class="wide">The button opens the Instagram profile in Store details.</small>'+
+    '<h2 class="wide">Facebook banner</h2>'+
+    file('facebookPhoto','Facebook campaign photo',entry.facebookPhoto,'Use a wide landscape photo with the subject on the left and a light area on the right.',true)+
+    f('facebookLabel','Facebook intro line',35)+f('facebookTitle','Facebook headline (leave blank to hide banner)',32,'area',true)+
+    '<small class="wide">The button opens the Facebook page in Store details.</small>'+
     '<h2 class="wide">Store visit</h2>'+
     f('visitTitle','Visit section title',40,'text',false,true)+'<small class="wide">Address, opening hours and contact links come from Store details.</small>':
     f('location','Location in header',42)+f('title','Visit page title',45)+

@@ -34,14 +34,15 @@ function styleNotes(h,groups){
 function populateHome(h,contact,groups){
   document.body.classList.add('homeReady')
   styleNotes(h,groups)
-  const weekend=$('#weekend-edit')
-  if(h.weekendTitle){
-    weekend.querySelector('img').src=h.weekendPhoto
-    weekend.querySelector('.kicker').textContent=h.weekendLabel
-    $('#weekendTitle').textContent=h.weekendTitle
-    weekend.querySelector('a').href=contact.instagram
-    weekend.hidden=false
-    if(location.hash==='#weekend-edit')requestAnimationFrame(()=>weekend.scrollIntoView({behavior:'instant'}))
+  for(const [selector,key,url] of [['#weekend-edit','weekend',contact.instagram],['#facebook','facebook',contact.facebook]]){
+    const banner=$(selector)
+    banner.hidden=!h[key+'Title']
+    if(banner.hidden)continue
+    banner.querySelector('img').src=h[key+'Photo']
+    banner.querySelector('.kicker').textContent=h[key+'Label']
+    banner.querySelector('h2').textContent=h[key+'Title']
+    banner.querySelector('a').href=url
+    if(location.hash===selector)requestAnimationFrame(()=>banner.scrollIntoView({behavior:'instant'}))
   }
   $('#visitHeading').textContent=h.visitTitle
   $('.ollur address').textContent=contact.address

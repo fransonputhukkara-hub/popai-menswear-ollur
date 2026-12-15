@@ -48,3 +48,23 @@ test('Instagram banner accepts CMS images, can be hidden and preserves archived 
   draft.home.weekendPhoto='https://example.com/external.webp'
   assert.throws(()=>validate(draft))
 })
+
+test('Older catalogues inherit the Facebook banner independently of Instagram',async()=>{
+  const live=structuredClone(seed)
+  for(const key of ['facebookTitle','facebookPhoto','facebookLabel'])delete live.home[key]
+  live.home.weekendTitle=''
+  const {body}=await readState({read:async()=>({body:{live}})})
+  assert.equal(body.live.home.facebookTitle,'Street\nstyle')
+  assert.equal(body.live.home.weekendTitle,'')
+  assert.deepEqual(validate(live),body.live)
+  const draft=structuredClone(body.live)
+  const src='/api/cms?image=21234567-1234-1234-1234-0123456789ab.webp'
+  Object.assign(draft.home,{facebookTitle:'',weekendTitle:'Weekend',facebookPhoto:src})
+  const saved=validate(draft)
+  assert.equal(saved.home.facebookTitle,'')
+  assert.equal(saved.home.weekendTitle,'Weekend')
+  assert.ok(images(saved).has(src))
+  assert.ok(!images(visible(body.live)).has(src))
+  draft.home.facebookPhoto='https://example.com/external.webp'
+  assert.throws(()=>validate(draft))
+})
