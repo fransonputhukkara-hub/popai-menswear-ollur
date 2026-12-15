@@ -322,8 +322,11 @@ function pageForm(){
         f(k+'Title','Heading',45)+select(k+'Group','Link to category',[['catalogue','All styles'],...state.data.groups.map(g=>[g.id,g.name])],entry[k+'Group'])+
         f(k+'Body','Styling tip',220,'area',false,true)
     }).join('')+
-    '<h2 class="wide">Fit guide and store visit</h2>'+f('fitTitle','Guide title',38,'text',false,true)+
-    f('fitIntro','Introduction',220,'area',false,true)+['Chest width','Shoulders','Length'].map((label,i)=>f('fit'+(i+1),label,250,'area',false,true)).join('')+
+    '<h2 class="wide">Instagram banner</h2>'+
+    file('weekendPhoto','Campaign photo',entry.weekendPhoto,'Use a wide landscape photo with the people on the right and a dark area on the left.',true)+
+    f('weekendLabel','Intro line',35)+f('weekendTitle','Headline (leave blank to hide banner)',32,'area',true)+
+    '<small class="wide">The button opens the Instagram profile in Store details.</small>'+
+    '<h2 class="wide">Store visit</h2>'+
     f('visitTitle','Visit section title',40,'text',false,true)+'<small class="wide">Address, opening hours and contact links come from Store details.</small>':
     f('location','Location in header',42)+f('title','Visit page title',45)+
     f('address','Store address',350,'area')+f('hours','Opening hours (optional)',125,'area',true)+

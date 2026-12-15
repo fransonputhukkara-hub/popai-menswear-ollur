@@ -16,7 +16,7 @@
 @keyframes light{from{background-position:0% 50%}to{background-position:100% 50%}}
 .hero .motionToggle{position:absolute;right:var(--gutter);top:4%;border:1px solid #16161477;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;z-index:2}
 .notes,.ollur{padding:clamp(68px,7.4vw,150px) var(--gutter);overflow-wrap:anywhere}
-.notes h2,.fitGuide h2,.ollur h2{font-size:clamp(2.8rem,5.5vw,7rem);line-height:.95;letter-spacing:-.055em;font-weight:550}
+.notes h2,.ollur h2{font-size:clamp(2.8rem,5.5vw,7rem);line-height:.95;letter-spacing:-.055em;font-weight:550}
 .notesHeader,.slideTools,.visitDetails>div{display:flex;align-items:center;gap:24px}
 .notesHeader{justify-content:space-between;margin-bottom:clamp(28px,3.5vw,70px);align-items:end}
 #looksTrack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.2vw;position:relative}
@@ -26,65 +26,53 @@
 .look h3{display:flex;align-items:baseline;gap:14px;letter-spacing:-.026em;font-weight:500;font-size:clamp(1.15rem,1.95vw,2.65rem);margin:24px 0 12px}
 .look h3 span{font-size:.75rem;letter-spacing:.09em;font-weight:400;font-variant-numeric:tabular-nums}
 .look h3 span,.ollur .kicker,.slideTools button{color:var(--rust)}
-.look p,.fitGuide p,.visitDetails{font-size:clamp(1rem,1.13vw,1.45rem);line-height:1.6;font-weight:400}
+.look p,.visitDetails{font-size:clamp(1rem,1.13vw,1.45rem);line-height:1.6;font-weight:400}
 .look p{max-width:40ch;color:#4b4a47}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.photoMotion:not(.photosPaused) .lookImage:hover img{transform:scale(1.035)}}
 
-.fitGuide{
-  display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"drawing lead" "drawing steps";
-  column-gap:6vw;align-items:center;background:var(--ink);color:var(--paper);
-  padding:clamp(52px,5.5vw,110px) var(--gutter);overflow-wrap:anywhere
+/* Keep the right side of the landscape campaign in the phone crop. */
+.weekend{
+  position:relative;isolation:isolate;overflow:hidden;background:#211f1e;color:var(--paper);
+  min-height:41.6vw;padding:5vw var(--gutter);align-items:center
 }
-.fitLead{grid-area:lead;align-self:end}
-.fitLabel,.fitCaption,.fitContact{display:flex;align-items:center;text-transform:uppercase;font-weight:600}
-.fitLabel{gap:12px;font-size:clamp(.72rem,.9vw,1.15rem);letter-spacing:.18em;color:#ffa25d;margin-bottom:1.6em}
-.fitLabel svg{width:2.25em;fill:none;stroke:currentColor;stroke-width:1.6}
-.fitGuide h2{font-size:clamp(2rem,5vw,7rem)}
-.fitLead p{margin:1.15em 0 1.5em;color:#e1dad5;max-width:48ch}
-/* Two equal square views share one file. The overlay scales with each square. */
-.technical{grid-area:drawing;aspect-ratio:1;width:100%;position:relative;overflow:hidden;background:#d9d2cb;color:var(--ink)}
-.technical img{position:absolute;inset:0;width:200%;height:100%;max-width:none}
-.technical .reverse{left:-100%;opacity:0}
-.technical.back .reverse{opacity:1}
-.fitCaption{position:absolute;top:5%;left:5%;right:5%;justify-content:space-between;font-size:clamp(.65rem,.85vw,1.1rem);letter-spacing:.13em;font-variant-numeric:tabular-nums}
-.technical svg{position:absolute;inset:0;width:100%;height:100%}
-.ruler{display:none;filter:drop-shadow(0 1px 2px #25180866)}
-.ruler.active{display:block}
-.ruler circle{fill:var(--orange);stroke:white;stroke-width:3}
-.ruler path{stroke:#ff943e;stroke-width:4;stroke-dasharray:8 5}
-.fitSteps{grid-area:steps;align-self:start}
-#measurements{display:grid;grid-template-columns:1.15fr 1fr .85fr;border-bottom:1px solid #81797b}
-#measurements button{
-  position:relative;text-align:center;min-height:48px;padding:.95em 0;color:#eee8e4;
-  font-size:clamp(.95rem,1.25vw,1.65rem);font-weight:500
-}
-#measurements button[aria-selected=true],#measurements button:hover{color:#ffa25d}
-#measurements button[aria-selected=true]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--orange)}
-.fitTips{display:grid;margin:1.35em 0 2em}
-.fitTips p{grid-area:1/1;max-width:48ch}
-.fitTips p[aria-hidden=true]{visibility:hidden}
-.fitTips p:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
-.fitContact{width:fit-content;gap:.8em;background:var(--orange);color:#251c1a;font-size:clamp(.8rem,1vw,1.2rem);letter-spacing:.07em;padding:1.1em 1.5em}
-.fitContact:hover{background:#ffa25d}
-.fitContact .icon:last-child{width:1.25em;height:1.25em;margin-left:.7em}
-@media(prefers-reduced-motion:no-preference){
-  .photoMotion:not(.photosPaused) .technical .reverse{transition:opacity .3s}
-  .photoMotion:not(.photosPaused) .technical svg.photoVisible .ruler.active,
-  .photoMotion:not(.photosPaused) #measurements button[aria-selected=true]:after{animation:fitTrace .48s ease-out}
-}
-@keyframes fitTrace{from{clip-path:inset(0 100% 100% 0)}to{clip-path:inset(0)}}
+.weekend:not([hidden]){display:flex}
+.weekend img,.weekend::before{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.weekend img{object-fit:cover;object-position:76% top;transform-origin:76% top}
+.weekend::before{content:"";z-index:-1;background:linear-gradient(90deg,#08070694,transparent 62%)}
+.weekendCopy{width:39%;overflow-wrap:anywhere}
+.weekend .kicker{display:flex;align-items:center;gap:1em;font-size:clamp(.68rem,.88vw,1.2rem);font-weight:550;letter-spacing:.23em}
+.weekend .kicker:before{content:"";width:3em;height:2px;background:var(--orange);flex:none}
+.weekend h2{white-space:pre-line;font-size:clamp(4rem,9.4vw,16rem);letter-spacing:-.065em;line-height:.85;margin:.22em 0 .25em;font-weight:700}
+.weekend h2:after{content:"";display:inline-block;width:.14em;height:.14em;margin-left:.065em;background:var(--orange);border-radius:50%}
+.weekend a{display:inline-flex;align-items:center;gap:.78em;min-height:46px;padding:.8em 0;border-bottom:1px solid;
+  font-size:clamp(.76rem,1.02vw,1.25rem);font-weight:550;letter-spacing:.085em;text-transform:uppercase}
+.weekend a .icon{width:1.55em;height:1.55em}
+.weekend a .icon:last-child{width:1.1em;height:1.1em;margin-left:.45em}
+.weekend a:hover{color:#ffa361}
 @media(max-width:760px){
-  .fitGuide{grid-template-columns:100%;grid-template-areas:"lead" "drawing" "steps";padding-block:38px}
-  .fitLead,.fitSteps,.technical{width:min(100%,460px);justify-self:center}
-  .fitLabel{font-size:.67rem;margin-bottom:14px}
-  .fitLead p,.fitTips p{font-size:.94rem;line-height:1.45}
-  .fitLead p{margin:12px 0 20px}
-  .technical{width:min(100%,46svh,460px)}
-  #measurements{margin-top:6px}
-  #measurements button{font-size:clamp(.84rem,3.85vw,1rem)}
-  .fitTips{margin:16px 0 22px}
-  .fitContact{width:100%;justify-content:center}
+  .weekend{min-height:56vw}
+  .weekend img{object-position:69% top}
+  .weekend::before{background:linear-gradient(90deg,#080706ab,#08070642 41%,transparent 62%)}
+  .weekendCopy{width:47%}
+  .weekend h2{font-size:10.8vw}
+  .weekend .kicker{font-size:.63rem;letter-spacing:.16em}
+  .weekend .kicker:before{width:2em}
 }
+@media(max-width:560px){
+  .weekend{min-height:125vw;align-items:end;padding:52vw 6% 8vw}
+  .weekend img{object-position:83% top}
+  .weekend::before{background:linear-gradient(0deg,#100e0deb,#100e0da8 40%,transparent 72%)}
+  .weekendCopy{width:100%}
+  .weekend h2{font-size:17vw;margin:.28em 0 .18em}
+  .weekend a{font-size:clamp(.7rem,3.15vw,.88rem)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .photoMotion .weekend img{animation:weekendLens 12s ease-in-out infinite alternate both paused}
+  .photoMotion:not(.photosPaused) .weekend.photoVisible img{animation-play-state:running}
+  .photoMotion:not(.photosPaused) .weekend.arriving h2{animation:weekendTitle .85s cubic-bezier(.19,1,.22,1) backwards}
+}
+@keyframes weekendLens{from{transform:scale(1.055)}to{transform:scale(1)}}
+@keyframes weekendTitle{from{opacity:0;transform:translateX(-.2em)}}
 .ollur{display:grid;grid-template-columns:1.25fr 1fr;gap:7vw;align-items:center;background:var(--shell)}
 .ollur .kicker{font-size:.82rem}
 .ollur h2{max-width:8ch;font-size:clamp(3.5rem,7vw,10rem);margin-top:25px}
@@ -92,7 +80,7 @@
 .visitDetails address{font-size:clamp(1.15rem,1.55vw,2.2rem);line-height:1.48;white-space:pre-line}
 .visitDetails p{margin-top:16px;white-space:pre-line}
 .visitDetails>div{margin-top:32px;flex-wrap:wrap}
-body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
+body:not(.homeReady) :is(.notes,.ollur){display:none}
 @media(max-width:960px){
   .hero{--pan:2.5vw}
   .notes,.ollur{padding-block:62px}
@@ -104,7 +92,7 @@ body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
   .hero{--pan:4vw;--scale:1.035}
   .hero .motionToggle{top:auto;right:4%;bottom:7%;width:38px;height:38px;margin-bottom:4px}
   .notesHeader{align-items:center;gap:10px}
-  .notes h2,.fitGuide h2{font-size:clamp(2rem,8.3vw,3.8rem)}
+  .notes h2{font-size:clamp(2rem,8.3vw,3.8rem)}
   .notesHeader>a{display:none}
   .slideTools{gap:4px;flex-shrink:0;font-size:.72rem;letter-spacing:.04em}
   .slideTools button{width:33px;height:44px;text-align:center;font-size:1.45rem}
@@ -152,11 +140,9 @@ body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
               var(--focus,none) 1.3s ease-out paused;
   }
   .photoMotion .story.arriving{--focus:focusIn}
-  .photoMotion .ruler.active path{animation:measure 2.2s linear infinite paused}
   .photoMotion:not(.photosPaused) .story.photoVisible:after,
   .photoMotion:not(.photosPaused) .photoVisible .photo:after,
-  .photoMotion:not(.photosPaused) .look.photoVisible .lookImage img,
-  .photoMotion:not(.photosPaused) .technical svg.photoVisible .ruler.active path{animation-play-state:running}
+  .photoMotion:not(.photosPaused) .look.photoVisible .lookImage img{animation-play-state:running}
   @media(max-width:760px){.look:nth-child(n){--delay:0s}}
 }
 @keyframes sideCurtain{from{clip-path:inset(0 84% 0 0)}to{clip-path:inset(0)}}
@@ -176,7 +162,6 @@ body:not(.homeReady) :is(.notes,.fitGuide,.ollur){display:none}
 @keyframes driftAcross{from{scale:1.055;translate:-2% 2%}to{scale:1.105;translate:3% -3%}}
 @keyframes pullBack{from{scale:1.115}to{scale:1}}
 @keyframes trackLeft{from{scale:1.1;translate:4% 0}to{scale:1.1;translate:-4% 0}}
-@keyframes measure{to{stroke-dashoffset:-26}}
 
 /* Seasonal display follows the Christmas announcement in the editor. */
 .hero.winter{background:radial-gradient(ellipse at 45% 55%,#faf7f1 0%,#e4ebec 50%,#c4d4d9 100%);background-size:116% 100%}

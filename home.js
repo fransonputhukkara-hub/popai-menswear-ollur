@@ -31,50 +31,18 @@ function styleNotes(h,groups){
   window.addEventListener('resize',syncSlide)
   syncSlide()
 }
-function fitGuide(h,contact){
-  $('#fitHeading').textContent=h.fitTitle
-  $('#fitIntro').textContent=h.fitIntro
-  const tabs=Array.from($('#measurements').children)
-  const tips=tabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')))
-  const rulers=document.querySelectorAll('.technical .ruler')
-  function select(index){
-    tabs.forEach((tab,i)=>{
-      const selected=index===i
-      tab.setAttribute('aria-selected',String(selected))
-      tab.tabIndex=selected?0:-1
-      tips[i].setAttribute('aria-hidden',String(!selected))
-      rulers[i].classList.toggle('active',selected)
-    })
-    const back=tabs[index].id==='shouldersTab'
-    $('.technical').classList.toggle('back',back)
-    $('#fitView').textContent=back?'Back view':'Front view'
-    $('#fitCount').textContent='0'+(index+1)+' / 03'
-  }
-  tabs.forEach((tab,i)=>{
-    tips[i].textContent=h['fit'+(i+1)]
-    tab.onclick=()=>select(i)
-    tab.onkeydown=event=>{
-      let next
-      switch(event.key){
-        case 'ArrowRight':next=(i+1)%tabs.length;break
-        case 'ArrowLeft':next=(i+tabs.length-1)%tabs.length;break
-        case 'Home':next=0;break
-        case 'End':next=tabs.length-1;break
-        default:return
-      }
-      event.preventDefault()
-      select(next)
-      tabs[next].focus()
-    }
-  })
-  select(0)
-  $('.fitContact').href='https://wa.me/'+contact.whatsapp+'?text='+encodeURIComponent('Hi Popai, can you help me pick a shirt size based on my measurements?')
-  if(location.hash==='#fit-guide')requestAnimationFrame(()=>$('#fit-guide').scrollIntoView({behavior:'instant'}))
-}
 function populateHome(h,contact,groups){
   document.body.classList.add('homeReady')
   styleNotes(h,groups)
-  fitGuide(h,contact)
+  const weekend=$('#weekend-edit')
+  if(h.weekendTitle){
+    weekend.querySelector('img').src=h.weekendPhoto
+    weekend.querySelector('.kicker').textContent=h.weekendLabel
+    $('#weekendTitle').textContent=h.weekendTitle
+    weekend.querySelector('a').href=contact.instagram
+    weekend.hidden=false
+    if(location.hash==='#weekend-edit')requestAnimationFrame(()=>weekend.scrollIntoView({behavior:'instant'}))
+  }
   $('#visitHeading').textContent=h.visitTitle
   $('.ollur address').textContent=contact.address
   $('#homeHours').textContent=contact.hours

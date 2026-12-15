@@ -60,7 +60,7 @@ function initPhotoMotion(enabled){
   // Filter changes, wishlist updates and bag edits replace the original nodes.
   // Observe the fixed cards. A reveal mask on a photo can clip it out of
   // the viewport and otherwise cause its own observer to restart the reveal.
-  const targetSelector='.categories a,.story,#looksTrack .look,.technical svg,.item img,.mini img,.looks img,.entry img,.zoom .detail,.thumbs img'
+  const targetSelector='.categories a,.story,#looksTrack .look,.weekend,.item img,.mini img,.looks img,.entry img,.zoom .detail,.thumbs img'
   const view='IntersectionObserver' in window?new IntersectionObserver(entries=>{
     for(const entry of entries){
       if(entry.target===hero){
