@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s)
 const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const screenEl=$('#screen'),modal=$('#modal')
+let verification=''
 let state,tab='dashboard',dirty=false,timer,busy=false
 const labels={active:'Available',sold:'Sold out',hidden:'Hidden'}
 const setupLink='https://vercel.com/fransonputhukkara-hubs-projects/popai-menswear-ollur/settings/environment-variables'
@@ -85,11 +86,17 @@ async function start(){
   }
 }
 function status(){
-  $('#state').textContent=dirty?'Unsaved changes':state.pending?'Draft saved':'Up to date'
-  $('#state').className=state.pending||dirty?'pending':''
+  $('#state').textContent=dirty?'Unsaved changes':state.pending?'Draft saved · Unpublished':verification||'Up to date'
+  $('#state').className=state.pending||dirty||verification==='Check live site'?'pending':''
   const staff=state.role==='editor'
   for(const node of document.querySelectorAll('[data-tab="home"],[data-tab="contact"],[data-tab="settings"],[data-tab="backups"],#publish'))node.hidden=staff
-  $('#publish').disabled=staff||!state.pending||dirty||busy
+  const publish=$('#publish')
+  const inPage=dirty&&!!$('.formPage')&&!modal.open
+  publish.disabled=staff||busy||(!inPage&&(dirty||!state.pending))
+  if(!busy)publish.textContent=inPage?'Save & publish':'Publish'
+  for(const button of document.querySelectorAll('[data-publish-edit]')){
+    button.disabled=busy||!dirty
+  }
   $('#preview').href=(tab==='products'?'/shop/':tab==='contact'?'/visit/':'/')+'?preview=1'
 }
 function draw(){
@@ -106,9 +113,36 @@ function draw(){
   else if(tab==='settings')settings()
   else pageForm()
 }
-async function save(data){
+async function publishDraft(){
+  state=await call('publish',{version:state.version})
+  verification='Checking live site…'
+  draw()
+  // Confirm the same publication through the customer-facing read path.
+  try{
+    const response=await fetch('/api/cms?op=live',{cache:'no-store'})
+    if(!response.ok||!state.published||response.headers.get('X-Popai-Published')!==state.published)throw Error()
+    const live=await response.json()
+    if(!live.home||!Array.isArray(live.products))throw Error()
+  }catch{
+    verification='Check live site'
+    tell('The server accepted the publication, but the live site could not be verified. Open View website to check.',true)
+    return
+  }
+  verification='Published · Verified'
+  try{localStorage.setItem('popai-published',state.published)}catch{}
+  tell('Published and verified on the storefront.')
+}
+async function save(data,publish=false){
   state=await call('draft',{data,version:state.version})
   modal.close()
+  verification=''
+  if(publish){
+    try{await publishDraft()}catch(error){
+      draw()
+      throw Error('Draft saved. Publication could not be confirmed. '+error.message)
+    }
+    return
+  }
   draw()
   tell(state.role==='editor'?'Draft saved for owner review.':'Draft saved. Preview or publish when ready.')
 }
@@ -164,6 +198,17 @@ function file(key,label,src,hint,land=false){
     <label>${label}<input type="file" name="${key}" accept="image/png,image/jpeg,image/webp"><small>${hint}</small></label></div>`
 }
 function track(form){
+  if(state.role==='owner'){
+    const saveButton=form.querySelector('.buttons button.black')
+    const publish=document.createElement('button')
+    publish.type='submit'
+    publish.dataset.publishEdit=''
+    publish.textContent='Save & publish'
+    publish.disabled=true
+    saveButton.after(publish)
+    saveButton.classList.replace('black','saveOnly')
+    publish.className='black'
+  }
   enablePickers(form)
   form.oninput=()=>{dirty=true;status()}
   form.onchange=e=>{
@@ -198,6 +243,16 @@ async function collect(form,base){
   }
   return values
 }
+function submitEdit(event,prepare){
+  event.preventDefault()
+  const publish=event.submitter?.hasAttribute('data-publish-edit')||false
+  run(event.submitter,async()=>{
+    if(publish&&!await confirmAction('Save and publish all changes?',
+      'This edit and all saved drafts will be visible to customers.','Publish'))return
+    const data=await prepare()
+    await save(data,publish)
+  })
+}
 function edit(index){
   const products=tab==='products',fresh=index<0,kind=products?'product':'category'
   const data=state.data,original=data[tab][index]||{id:crypto.randomUUID(),src:''}
@@ -216,9 +271,7 @@ function edit(index){
   const form=$('#editArea form')
   const photos=products&&albumSetup(original),variants=products&&setupVariants(original)
   track(form)
-  form.onsubmit=e=>{
-    e.preventDefault()
-    run(e.submitter,async()=>{
+  form.onsubmit=e=>submitEdit(e,async()=>{
       const entry=await collect(form,original),draft=structuredClone(data)
       if(products){
         entry.variants=variants()
@@ -229,9 +282,8 @@ function edit(index){
       if(fresh)draft[tab].unshift(entry)
       else draft[tab][index]=entry
       if(!products&&!fresh)for(const p of draft.products)if(p.group===original.name)p.group=entry.name
-      await save(draft)
-    })
-  }
+      return draft
+  })
   if(!fresh)$('#delete').onclick=async e=>{
     if(!products&&(data.groups.length===1||data.products.some(p=>p.group===original.name))){
       problem(Error('Keep at least one category and move its products before deleting it.'));return
@@ -271,13 +323,10 @@ function pageForm(){
   screenEl.innerHTML=`<div class="title"><h1>${home?'Homepage':'Store details'}</h1></div><form class="formPage fields">${controls}<div class="buttons"><button class="black">Save draft</button></div></form>`
   const form=$('.formPage')
   track(form)
-  form.onsubmit=e=>{
-    e.preventDefault()
-    run(e.submitter,async()=>{
-      const values=await collect(form,entry)
-      await save({...state.data,[tab]:values})
-    })
-  }
+  form.onsubmit=e=>submitEdit(e,async()=>{
+    const values=await collect(form,entry)
+    return {...state.data,[tab]:values}
+  })
 }
 function settings(){
   screenEl.innerHTML=`<div class="title"><h1>Settings</h1></div>
@@ -301,12 +350,20 @@ function settings(){
 async function revision(op,title,body,yes){
   if(busy||dirty||!await confirmAction(title,body,yes))return
   run($('#'+op),async()=>{
+    if(op==='publish')return publishDraft()
     state=await call(op,{version:state.version})
     draw()
-    tell({publish:'Changes published to Popai.',discard:'Draft discarded.',restore:'Previous version loaded as a draft.'}[op])
+    tell({discard:'Draft discarded.',restore:'Previous version loaded as a draft.'}[op])
   })
 }
-$('#publish').onclick=()=>revision('publish','Publish all changes?','Customers will see the saved draft across the website.','Publish')
+$('#publish').onclick=()=>{
+  if(dirty){
+    const form=$('.formPage')
+    if(form&&!modal.open)form.requestSubmit(form.querySelector('[data-publish-edit]'))
+    return
+  }
+  revision('publish','Publish all changes?','Customers will see the saved draft across the website.','Publish')
+}
 const leave=async()=>!dirty||await confirmAction('Leave without saving?','Your unsaved edits will be lost.','Leave')
 $('#out').onclick=async()=>{
   if(!busy&&await leave())run($('#out'),async()=>{await call('logout',{});dirty=false;location.replace('/admin/')})

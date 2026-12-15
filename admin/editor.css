@@ -42,7 +42,13 @@ small{font-size:.86rem;line-height:1.45;color:var(--grey);font-weight:400}
 nav{gap:clamp(12px,2.2vw,38px);overflow-x:auto;max-width:100%}
 nav button{border:none;padding:13px 0;border-bottom:2px solid transparent;font-size:1rem}
 nav button[aria-current]{border-bottom-color:#111}
-.publication{gap:22px}
+.publication{gap:22px;flex-wrap:wrap}
+.buttons .saveOnly{margin-left:auto}
+.buttons .saveOnly+button.black{margin-left:0}
+@media(max-width:500px){
+  .buttons:has(.saveOnly) button{padding:12px 10px;min-width:0}
+  .publication #state{flex-basis:100%}
+}
 #state{font-size:.88rem;color:#595953}
 #state.pending{font-weight:600;color:#80431b}
 #screen{max-width:1450px;margin:0 auto;padding:clamp(32px,4vw,72px) 5% 80px}

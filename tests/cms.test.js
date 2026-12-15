@@ -26,7 +26,7 @@ function harness(){
     const payload=Buffer.isBuffer(body)?body:JSON.stringify(body)
     const res=await app(new Request(origin+'/api/cms?'+(op.startsWith('image=')?op:'op='+op),{method:body?'POST':'GET',headers:{origin:from,'x-popai':'admin',cookie},body:payload}))
     const data=res.headers.get('content-type').includes('json')?await res.json():await res.arrayBuffer()
-    return {data,status:res.status,cookie:res.headers.get('set-cookie')?.split(';')[0]}
+    return {published:res.headers.get('X-Popai-Published'),data,status:res.status,cookie:res.headers.get('set-cookie')?.split(';')[0]}
   }
   const setup=async()=>(await send('setup',{password,code})).cookie
   return {send,setup,code,password,store}
@@ -184,4 +184,27 @@ test('One-time recovery and optional authenticator protect the owner',async()=>{
   assert.equal((await send('edit',undefined,c)).status,401)
   assert.equal((await send('recover',{password:next,code:key})).status,403)
   assert.equal((await send('login',{password:next})).status,200)
+})
+
+test('The public revision follows confirmed publications only, including repeat edits',async()=>{
+  const {send,setup}=harness(),owner=await setup()
+  let state=(await send('edit',undefined,owner)).data
+  let visibleRevision='initial'
+  for(const message of ['New collection','Back in stock']){
+    state.data.home.announcement=message
+    const draft=await send('draft',state,owner)
+    assert.equal(draft.status,200)
+    const before=await send('live')
+    assert.equal(before.published,visibleRevision)
+    assert.notEqual(before.data.home.announcement,message)
+    const pub=await send('publish',{version:draft.data.version},owner)
+    assert.equal(pub.status,200)
+    state=pub.data
+    const live=await send('live')
+    assert.equal(live.published,state.published)
+    assert.equal(live.data.home.announcement,message)
+    assert.equal(live.data.draft,undefined)
+    assert.equal((await send('publish',{version:draft.data.version},owner)).status,409)
+    visibleRevision=state.published
+  }
 })

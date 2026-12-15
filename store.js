@@ -126,6 +126,21 @@ function sync(){
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('storage',e=>{if(shop&&[null,bagKey(),'popai-wishlist'].includes(e.key))sync()})
+// A verified owner publication invalidates other open tabs on this device.
+// Never reset an order, size choice or search that is in progress.
+window.addEventListener('storage',event=>{
+  if(event.key!=='popai-published'||!event.newValue||preview)return
+  if(page==='bag'||page==='product'||panel.open||field?.value||$('#options:not([hidden])')){
+    if($('#newPublication'))return
+    const banner=document.createElement('div')
+    banner.className='promo'
+    banner.id='newPublication'
+    banner.setAttribute('role','status')
+    banner.innerHTML='The collection has changed. <button class="line">Refresh to view</button>'
+    banner.querySelector('button').onclick=()=>location.reload()
+    $('.utility').after(banner)
+  }else location.reload()
+})
 function previewLinks(){
   if(!preview)return
   for(const a of document.querySelectorAll('a[href^="/"]')){
